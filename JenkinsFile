@@ -4,14 +4,42 @@ pipeline {
     agent any
 
     stages {
+        stage('Checkout') {
+            steps {
+                echo "Checking out.."
+                checkout scmGit(
+                        branches: [[name: '*/dev']],
+                        extensions: [],
+                        userRemoteConfigs: [
+                                [credentialsId: "odsoft_ssh_key",
+                                 url          : 'git@github.com:Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016.git']
+                        ])
+            }
+        }
         stage('Build') {
             steps {
-                echo 'Building..'
+                script {
+                    echo 'Installing..'
+                    bat 'npm install'
+                }
+
+                script {
+                    echo 'Building..'
+                    bat 'npm run build'
+                    archiveArtifacts 'dist/**'
+                }
             }
         }
         stage('Test') {
             steps {
                 echo 'Testing..'
+                bat 'npm run test:unit'
+            }
+            post {
+                success {
+                    echo 'Test succeeded!'
+                    archiveArtifacts 'test_artifacts/**'
+                }
             }
         }
         stage('Deploy') {
