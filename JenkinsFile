@@ -30,13 +30,27 @@ pipeline {
                 }
             }
         }
-        stage ('Code Quality Analyses') {
+        stage('Code Quality Analyses') {
             steps {
-                catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                    bat 'npm run check:code'
+                script {
+                    try {
+                        bat 'npm run check:code'
+                        echo 'Code Quality Analyses done!'
+                        archiveArtifacts 'code_quality_artifacts/**'
+                    } catch (Exception e) {
+                        echo "Code Quality Analyses failed: ${e.message}"
+                        def userInput = input(
+                            id: 'userInput',
+                            message: 'Code Quality Analyses failed. Do you want to continue or fail the build?',
+                            parameters: [choice(choices: 'Continue,Fail', description: 'Select an option', name: 'ACTION')]
+                        )
+                        if (userInput == 'Fail') {
+                            error 'Build failed.'
+                        } else {
+                            echo 'Continuing the build...'
+                        }
+                    }
                 }
-                echo 'Code Quality Analyses done!'
-                archiveArtifacts 'code_quality_artifacts/**'
             }
         }
         stage('Test') {
