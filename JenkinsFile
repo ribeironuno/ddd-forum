@@ -30,6 +30,15 @@ pipeline {
                 }
             }
         }
+        stage ('Code Quality Analyses') {
+            steps {
+                catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                    bat 'npm run check:code'
+                }
+                echo 'Code Quality Analyses done!'
+                archiveArtifacts 'code_quality_artifacts/**'
+            }
+        }
         stage('Test') {
             steps {
                 echo 'Testing..'
