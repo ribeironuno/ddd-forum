@@ -33,28 +33,10 @@ pipeline {
         stage('Code Quality Analyses') {
             steps {
                 script {
-                    def codeQualityFailed = false
-                    try {
-                        bat 'npm run check:code'
-                    } catch (Exception e) {
-                        echo "Code Quality Analyses failed: ${e.message}"
-                        codeQualityFailed = true
-                    } finally {
-                        archiveArtifacts 'code_quality_artifacts/**'
-                    }
-                    if (codeQualityFailed) {
-                        def userInput = input(
-                            id: 'userInput',
-                            message: 'Code Quality Analyses failed. Do you want to continue or fail the build?',
-                            parameters: [choice(choices: ["Continue", "Fail"], description: 'Select an option', name: 'Choose an option')]
-                        )
-                        if (userInput == 'Fail') {
-                            error 'Build failed.'
-                        } else {
-                            echo 'Continuing...'
-                        }
-                    } else {
-                        echo 'Code Quality Analyses succeed!'
+                    def codeQualityResult = bat(script: 'npm run check:code', returnStatus: true)
+                    archiveArtifacts 'code_quality_artifacts/**'
+                    if (codeQualityResult != 0) {
+                        error 'Code Quality Analyses failed.'
                     }
                 }
             }

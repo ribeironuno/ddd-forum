@@ -13,6 +13,8 @@ A git branch name should start with a category (feature; bugfix; hotfix; release
 - **bugfix** (forked from **dev** → merged into **dev**)
 - **hotfix** (forked from **main** → merged into **main** and **dev**)
 - **release** (forked from **dev** → merged into **main** and **dev**)
+- **codequality** (forked from **dev** → merged into **dev**)
+- **buildtools** (forked from **dev** → merged into **dev**)
 - **automation** for automation tools???? (jenkins, gradle tasks, etc.)
 
 and then followed by the issue and a short description as shown in the example below:
