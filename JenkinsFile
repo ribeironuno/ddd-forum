@@ -1,8 +1,10 @@
- #!/usr/bin/env groovy
+#!/usr/bin/env groovy
 
 pipeline {
     agent any
-
+    environment {
+        DOCKERHUB_CREDENTIALS = credentials('dockerhub')
+    }
     stages {
         stage('Checkout') {
             steps {
@@ -56,6 +58,8 @@ pipeline {
         stage('Deploy') {
             steps {
                 echo 'Deploying....'
+                bat 'docker build . -t odsoft/ddd:latest'
+                bat 'docker login -u $DOCKERHUB_CREDENTIALS_USR --pasword-stdin'
             }
         }
     }
