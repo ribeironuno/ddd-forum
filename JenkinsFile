@@ -1,9 +1,13 @@
 #!/usr/bin/env groovy
 
+import java.text.SimpleDateFormat
+
 pipeline {
     agent any
     environment {
         DOCKERHUB_CREDENTIALS = credentials('dockerhub')
+        BUILD_TIMESTAMP = new SimpleDateFormat("yyyy-MM-dd_HH'h'mm").format(new Date())
+        BUILD = "${env.BUILD_ID}_${BUILD_TIMESTAMP}"
     }
     stages {
         stage('Checkout') {
@@ -58,9 +62,34 @@ pipeline {
         stage('Deploy') {
             steps {
                 echo 'Deploying....'
-                bat 'docker build . -t odsoft/ddd:latest'
-                bat 'docker login -u $DOCKERHUB_CREDENTIALS_USR --pasword-stdin'
+                bat "docker build . -t simaosantos1230212/ddd_forum:${BUILD}"
+                bat "docker tag simaosantos1230212/ddd_forum:${BUILD} simaosantos1230212/ddd_forum:latest"
+                withCredentials([usernamePassword(credentialsId: "dockerhub",passwordVariable: 'PASSWORD',usernameVariable: 'USER')]) {
+                    bat "echo ${PASSWORD}| docker login --username ${USER} --password-stdin"
+                    bat "docker push simaosantos1230212/ddd_forum:${BUILD}"
+                    bat "docker push simaosantos1230212/ddd_forum:latest"
+                }
+
+                script {
+                    def isRunning = bat(script: "docker inspect -f {{.State.Running}} ddd_forum_app", returnStatus: true)
+
+                    if (isRunning == 0) {
+                        bat "docker stop ddd_forum_app"
+                        bat "docker rm ddd_forum_app"
+                    } 
+                }
+
+                bat "docker run -d --name ddd_forum_app --network ddd_forum_network -p 3000:3000 -p 5001:5001 simaosantos1230212/ddd_forum:latest"
             }
+        }
+    }
+    post {
+        success {
+            bat "git tag SUCCESS_#${BUILD} && git push origin SUCCESS_#${BUILD}"
+        }
+
+        failure {
+            bat "git tag FAIL_#${BUILD} && git push origin FAIL_#${BUILD}"
         }
     }
 }
