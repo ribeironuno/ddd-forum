@@ -98,7 +98,7 @@
     "@typescript-eslint/parser": "^5.0.0",
     "concurrently": "^5.0.0",
     "dotenv-cli": "^5.1.0",
-    "eslint": "^8.1.0",
+    "eslint": "^6.1.0",
     "eslint-detailed-reporter": "^0.9.0",
     "eslint-plugin-react": "^7.33.2",
     "husky": "^4.2.3",
