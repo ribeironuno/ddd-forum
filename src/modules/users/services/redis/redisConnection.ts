@@ -7,7 +7,7 @@ const port = authConfig.redisServerPort;
 const host = authConfig.redisServerURL;
 const redisConnection: Redis = isProduction 
   ? redis.createClient(authConfig.redisConnectionString) 
-  : redis.createClient(port, host); // creates a new client
+  : redis.createClient(port, host); // Creates a new client
 
 redisConnection.on('connect', () => {
   console.log(`[Redis]: Connected to redis server at ${host}:${port}`)

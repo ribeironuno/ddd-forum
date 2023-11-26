@@ -60,12 +60,12 @@ export class RestClient {
     let responseLog = "Response: ";
     let requestHeaders = headers;
 
-    // if headers are not passed in, use the default headers
-    if (requestHeaders == undefined) {
+    // If headers are not passed in, use the default headers
+    if (requestHeaders === undefined) {
       requestHeaders = { ...config.commonConfig.request_headers };
     }
 
-    // if authToken is passed in, add it to the request headers
+    // If authToken is passed in, add it to the request headers
     if (authToken !== undefined) {
       requestHeaders = {
         ...requestHeaders,
@@ -75,9 +75,9 @@ export class RestClient {
       };
     }
 
-    // if we have not set the auth headers yet, set them
+    // If we have not set the auth headers yet, set them
     else if (!requestHeaders.Authorization) {
-      //await RestClient.getToken(requestHeaders);
+      //Await RestClient.getToken(requestHeaders);
     }
 
     log.debug(

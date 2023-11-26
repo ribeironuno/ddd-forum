@@ -30,7 +30,7 @@ export class Middleware {
         const { username } = decoded;
         const tokens = await this.authService.getTokens(username);
   
-        // if the token was found, just continue the request.
+        // If the token was found, just continue the request.
         if (tokens.length !== 0) {
           req.decoded = decoded;
           return next();
@@ -59,7 +59,7 @@ export class Middleware {
         const { username } = decoded;
         const tokens = await this.authService.getTokens(username);
   
-        // if the token was found, just continue the request.
+        // If the token was found, just continue the request.
         if (tokens.length !== 0) {
           req.decoded = decoded;
           return next();

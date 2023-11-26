@@ -62,7 +62,9 @@ export class CreateUserUseCase implements UseCase<CreateUserDTO, Promise<Respons
             new CreateUserErrors.UsernameTakenError(username.value)
           ) as Response;
         }
-      } catch (err) {}
+      } catch (err) {
+        return left(new AppError.UnexpectedError(err));
+      }
 
 
       const userOrError: Result<User> = User.create({

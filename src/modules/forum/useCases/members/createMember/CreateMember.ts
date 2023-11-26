@@ -46,7 +46,9 @@ export class CreateMember implements UseCase<CreateMemberDTO, Promise<Response>>
         if (memberExists) {
           return left(new CreateMemberErrors.MemberAlreadyExistsError(userId))
         }
-      } catch (err) {}
+      } catch (err) {
+        return left(new AppError.UnexpectedError(err));
+      }
 
       // Member doesn't exist already (good), so we want to create it
       const memberOrError: Result<Member> = Member.create({ 

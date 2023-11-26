@@ -40,7 +40,7 @@ export class RefreshAccessToken implements UseCase<RefreshAccessTokenDTO, Promis
     
 
       try {
-        // get the user by username
+        // Get the user by username
         user = await this.userRepo.getUserByUserName(username);
       } catch (err) {
         return left(new RefreshAccessTokenErrors.UserNotFoundOrDeletedError());
@@ -54,13 +54,13 @@ export class RefreshAccessToken implements UseCase<RefreshAccessTokenDTO, Promis
         adminUser: user.isAdminUser,
       });
 
-      // sign a new jwt for that user
+      // Sign a new jwt for that user
       user.setAccessToken(accessToken, refreshToken);
         
-      // save it
+      // Save it
       await this.authService.saveAuthenticatedUser(user); 
 
-      // return the new access token
+      // Return the new access token
       return right(Result.ok<JWTToken>(accessToken))
 
     } catch (err) {

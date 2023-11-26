@@ -7,11 +7,11 @@ import { TextUtils } from "../../../shared/utils/TextUtils";
 
 slug.defaults.mode ='pretty';
 slug.defaults.modes['pretty'] = {
-  replacement: '-',               // replace spaces with replacement 
-  symbols: false,                 // replace unicode symbols or not 
-  lower: true,                    // result in lower case 
-  charmap: slug.charmap,          // replace special characters 
-  multicharmap: slug.multicharmap // replace multi-characters 
+  replacement: '-',               // Replace spaces with replacement
+  symbols: false,                 // Replace unicode symbols or not
+  lower: true,                    // Result in lower case
+  charmap: slug.charmap,          // Replace special characters
+  multicharmap: slug.multicharmap // Replace multi-characters
 };
 
 export interface PostSlugProps {

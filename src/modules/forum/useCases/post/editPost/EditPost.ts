@@ -27,7 +27,7 @@ export class EditPost implements UseCase<EditPostDTO, Promise<EditPostResponse>>
     if (has(request, 'text')) {
       postTextOrError = PostText.create({ value: request.text });
 
-      // postTextOrError.isSuccess ? (
+      // PostTextOrError.isSuccess ? (
       //   this.changes.addChange(
       //     post.updateText(
       //       postTextOrError.getValue()

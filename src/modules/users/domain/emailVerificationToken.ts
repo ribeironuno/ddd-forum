@@ -54,7 +54,7 @@ export class EmailVerificationToken extends ValueObject<IEmailTokenProps> {
       }));
     }
 
-    //create random 4 character token
+    //Create random 4 character token
     const chars = '0123456789abcdefghijklmnopqrstuvwxyz';
     let token = '';
 
@@ -64,7 +64,7 @@ export class EmailVerificationToken extends ValueObject<IEmailTokenProps> {
 
     token = token.toUpperCase();
 
-    // create expiration date
+    //Create expiration date
     const expires = new Date();
     expires.setHours(expires.getHours() + this.tokenExpiryHours);
 
