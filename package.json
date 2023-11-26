@@ -26,7 +26,9 @@
     "test:unit": "jest --coverage --coverageDirectory=\"./test_artifacts/coverage\" --testPathIgnorePatterns=\"/api\" --coverageReporters=\"text\" --coverageReporters=\"html\" --coverageReporters=\"json\"",
     "testWithCoverage": "jest --coverage --coverageReporters=\"text\" --coverageReporters=\"html\" --coverageReporters=\"json\"",
     "test:api": "npm run db:delete:dev && npm run db:create:dev && npm run migrate:dev && jest --coverage --coverageReporters=\"html\" --runInBand --testPathPattern=api",
-    "check:code": "eslint dist -f node_modules/eslint-detailed-reporter/lib/detailed.js -o code_quality_artifacts/eslint_report.html"
+    "docs:tsdocs": "typedoc --options typedoc.json",
+    "docs:tsdocs:complete": "npm run build && npm run docs:tsdocs",
+    "check:code": "eslint src -f node_modules/eslint-detailed-reporter/lib/detailed.js -o code_quality_artifacts/eslint_report.html"
   },
   "husky": {
     "hooks": {
@@ -86,6 +88,7 @@
     "ts-jest": "^24.1.0",
     "ts-node": "^8.4.1",
     "tslog": "3.2.2",
+    "typedoc": "^0.16.11",
     "typescript": "^3.6.3",
     "validator": "^11.1.0",
     "yaml": "^1.10.2"

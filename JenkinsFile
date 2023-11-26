@@ -1,4 +1,4 @@
-#!/usr/bin/env groovy
+ #!/usr/bin/env groovy
 
 import java.text.SimpleDateFormat
 
@@ -24,16 +24,14 @@ pipeline {
         }
         stage('Build') {
             steps {
-                script {
-                    echo 'Installing..'
-                    bat 'npm install'
-                }
+                echo 'Installing..'
+                bat 'npm install'
 
-                script {
-                    echo 'Building..'
-                    bat 'npm run build'
-                    archiveArtifacts 'dist/**'
-                }
+                echo 'Building..'
+                bat 'npm run build'
+
+                echo 'Archiving "binaries"..'
+                archiveArtifacts 'dist/**'
             }
         }
         stage('Code Quality Analyses') {
@@ -59,6 +57,19 @@ pipeline {
                 }
             }
         }
+        stage('Documentation') {
+            parallel {
+                stage('Generate tsdocs') {
+                    steps {
+                        echo 'Generating tsdocs..'
+                        bat 'npm run docs:tsdocs'
+
+                        echo 'Archiving tsdocs..'
+                        archiveArtifacts 'tsdocs/**'
+                    }
+                }
+            }
+        }
         stage('Deploy') {
             steps {
                 echo 'Deploying....'
@@ -76,7 +87,7 @@ pipeline {
                     if (isRunning == 0) {
                         bat "docker stop ddd_forum_app"
                         bat "docker rm ddd_forum_app"
-                    } 
+                    }
                 }
 
                 bat "docker run -d --name ddd_forum_app --network ddd_forum_network -p 3000:3000 -p 5001:5001 simaosantos1230212/ddd_forum:latest"

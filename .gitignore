@@ -12,3 +12,9 @@ report.html
 .idea
 .vscode
 /test_artifacts/
+/tsdocs/
+/code_quality_artifacts/
+/tech-documentation/
+/swagger_docs/
+/swagger-docs/
+/swagger_docs/
