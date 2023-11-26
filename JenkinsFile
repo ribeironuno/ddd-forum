@@ -36,12 +36,17 @@ pipeline {
         }
         stage('Code Quality Analyses') {
             steps {
-                script {
-                    def codeQualityResult = bat(script: 'npm run check:code', returnStatus: true)
+                echo 'Checking Code Quality...'
+                bat 'npm run check:code'
+            }
+            post {
+                success {
                     archiveArtifacts 'code_quality_artifacts/**'
-                    if (codeQualityResult != 0) {
-                        error 'Code Quality Analyses failed.'
-                    }
+                    echo 'Code Quality Analyses succeed. Report archived.'
+                }
+                failure {
+                    archiveArtifacts 'code_quality_artifacts/**'
+                    echo 'Code Quality Analyses failed. Report archived.'
                 }
             }
         }
@@ -96,11 +101,11 @@ pipeline {
     }
     post {
         success {
-            bat "git tag SUCCESS_#${BUILD} && git push origin SUCCESS_#${BUILD}"
+            bat "git tag Build#${BUILD}-Passed && git push origin Build#${BUILD}-Passed"
         }
 
         failure {
-            bat "git tag FAIL_#${BUILD} && git push origin FAIL_#${BUILD}"
+            bat "git tag Build#${BUILD}-Failed && git push origin Build#${BUILD}-Failed"
         }
     }
 }

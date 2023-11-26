@@ -28,7 +28,9 @@
     "test:api": "npm run db:delete:dev && npm run db:create:dev && npm run migrate:dev && jest --coverage --coverageReporters=\"html\" --runInBand --testPathPattern=api",
     "docs:tsdocs": "typedoc --options typedoc.json",
     "docs:tsdocs:complete": "npm run build && npm run docs:tsdocs",
-    "check:code": "eslint src -f node_modules/eslint-detailed-reporter/lib/detailed.js -o code_quality_artifacts/eslint_report.html"
+    "docs:swagger": "node generate-swagger.mjs",
+    "docs:swagger:complete": "npm run build && npm run docs:swagger",
+    "check:code": "eslint dist -f node_modules/eslint-detailed-reporter/lib/detailed.js -o code_quality_artifacts/eslint_report.html"
   },
   "husky": {
     "hooks": {
