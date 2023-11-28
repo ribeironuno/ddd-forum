@@ -66,11 +66,19 @@ pipeline {
             parallel {
                 stage('Generate tsdocs') {
                     steps {
-                        echo 'Generating tsdocs..'
+                        echo 'Generating tsdocs...'
                         bat 'npm run docs:tsdocs'
 
-                        echo 'Archiving tsdocs..'
+                        echo 'Archiving tsdocs...'
                         archiveArtifacts 'tsdocs/**'
+                    }
+
+                    steps {
+                        echo 'Generating swagger...'
+                        bat 'npm run docs:swagger'
+
+                        echo 'Archiving swagger...'
+                        archiveArtifacts 'swagger_docs/**'
                     }
                 }
                 stage('Generate swagger') {
