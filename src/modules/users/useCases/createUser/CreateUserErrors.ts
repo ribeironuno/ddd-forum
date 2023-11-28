@@ -1,7 +1,24 @@
 import {UseCaseError} from '../../../../shared/core/UseCaseError';
 import {Result} from '../../../../shared/core/Result';
 
-
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     EmailAlreadyExistsError:
+ *       type: object
+ *       properties:
+ *         message:
+ *           type: string
+ *           description: Error message indicating that the email already exists.
+ *
+ *     UsernameTakenError:
+ *       type: object
+ *       properties:
+ *         message:
+ *           type: string
+ *           description: Error message indicating that the username is already taken.
+ */
 export namespace CreateUserErrors {
 
   export class EmailAlreadyExistsError extends Result<UseCaseError> {

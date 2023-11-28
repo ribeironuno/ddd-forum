@@ -28,7 +28,7 @@
     "test:api": "npm run db:delete:dev && npm run db:create:dev && npm run migrate:dev && jest --coverage --coverageReporters=\"html\" --runInBand --testPathPattern=api",
     "docs:tsdocs": "typedoc --options typedoc.json",
     "docs:tsdocs:complete": "npm run build && npm run docs:tsdocs",
-    "docs:swagger": "node generate-swagger.mjs",
+    "docs:swagger": "ts-node swagger-config.ts.ts",
     "docs:swagger:complete": "npm run build && npm run docs:swagger",
     "check:code": "eslint dist -f node_modules/eslint-detailed-reporter/lib/detailed.js -o code_quality_artifacts/eslint_report.html"
   },
@@ -87,6 +87,8 @@
     "sinon": "^7.5.0",
     "sinon-chai": "^3.3.0",
     "slug": "^1.1.0",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.0",
     "ts-jest": "^24.1.0",
     "ts-node": "^8.4.1",
     "tslog": "3.2.2",
