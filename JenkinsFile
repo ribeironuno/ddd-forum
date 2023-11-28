@@ -1,4 +1,4 @@
- #!/usr/bin/env groovy
+#!/usr/bin/env groovy
 
 import java.text.SimpleDateFormat
 
@@ -72,7 +72,8 @@ pipeline {
                         echo 'Archiving tsdocs...'
                         archiveArtifacts 'tsdocs/**'
                     }
-
+                }
+                stage('Generate swagger') {
                     steps {
                         echo 'Generating swagger...'
                         bat 'npm run docs:swagger'
@@ -88,7 +89,7 @@ pipeline {
                 echo 'Deploying...'
                 bat "docker build . -t simaosantos1230212/ddd_forum:${BUILD}"
                 bat "docker tag simaosantos1230212/ddd_forum:${BUILD} simaosantos1230212/ddd_forum:latest"
-                withCredentials([usernamePassword(credentialsId: "dockerhub",passwordVariable: 'PASSWORD',usernameVariable: 'USER')]) {
+                withCredentials([usernamePassword(credentialsId: "dockerhub", passwordVariable: 'PASSWORD', usernameVariable: 'USER')]) {
                     bat "echo ${PASSWORD}| docker login --username ${USER} --password-stdin"
                     bat "docker push simaosantos1230212/ddd_forum:${BUILD}"
                     bat "docker push simaosantos1230212/ddd_forum:latest"
