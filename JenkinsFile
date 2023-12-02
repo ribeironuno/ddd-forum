@@ -6,8 +6,14 @@ import groovy.transform.Field
 @Field
 def branch
 
+@Field
+def currentProd
+
+@Field
+def newProd
+
 def load_execution_properties(String payload) {
-    writeFile file: "./pipeline_scripts/payload.json", text: payload
+    writeFile(file: "./pipeline_scripts/payload.json", text: payload, encoding: "UTF-8")
     def output = bat(returnStdout: true, script: "python ./pipeline_scripts/load_execution_properties.py").trim()
     branch = output.split(';')[1].trim()
 }
@@ -15,6 +21,18 @@ def load_execution_properties(String payload) {
 def publish_tag(String message) {
     if (branch != "null") {
         bat "git tag $message && git push origin $message"
+    }
+}
+
+def find_which_prod_is_running() {
+    def output = bat(script: "docker inspect -f {{.State.Running}} prod_1", returnStatus: true)
+    
+    if(output == 0) { // container with name 'prod1' is running
+        currentProd = "prod_1"
+        newProd = "prod_2"
+    } else { // container with name 'prod2' is running
+         currentProd = "prod_2"
+         newProd = "prod_1"
     }
 }
 
@@ -160,16 +178,13 @@ pipeline {
                     bat "docker push simaosantos1230212/ddd_forum:latest"
                 }
 
-                script {
-                    def isRunning = bat(script: "docker inspect -f {{.State.Running}} ddd_forum_app", returnStatus: true)
 
-                    if (isRunning == 0) {
-                        bat "docker stop ddd_forum_app"
-                        bat "docker rm ddd_forum_app"
-                    }
-                }
-
-                bat "docker run -d --name ddd_forum_app --network ddd_forum_network -p 3000:3000 -p 5001:5001 simaosantos1230212/ddd_forum:latest"
+                find_which_prod_is_running()
+                bat "docker rm $newProd"
+                bat "docker run -d --name $newProd --network ddd_forum_network simaosantos1230212/ddd_forum:latest"
+                sleep time: 10, unit: 'SECONDS'
+                bat "docker exec -d reverse_proxy sh /etc/nginx/switch_deploy.sh $newProd"
+                bat "docker stop $currentProd"
             }
         }
     }
