@@ -11,8 +11,7 @@ module.exports = {
     reporters: [
         "default",
         ["./node_modules/jest-html-reporter", {
-            "pageTitle": "Test Report",
-            "outputPath": "./test_artifacts/test_report.html"
+            "outputPath": "./unit_tests_artifacts/test_report.html"
         }]
     ],
 };

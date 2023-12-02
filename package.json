@@ -23,9 +23,9 @@
     "start": "node dist/index",
     "test": "jest",
     "test:dev": "jest --watchAll",
-    "test:unit": "jest --coverage --coverageDirectory=\"./test_artifacts/coverage\" --testPathIgnorePatterns=\"/api\" --coverageReporters=\"text\" --coverageReporters=\"html\" --coverageReporters=\"json\"",
+    "test:unit": "jest --coverage --config=\"jest_unit.config.js\" --coverageDirectory=\"./unit_tests_artifacts/coverage\" --testPathIgnorePatterns=\"/api\" --coverageReporters=\"text\" --coverageReporters=\"html\" --coverageReporters=\"json\"",
     "testWithCoverage": "jest --coverage --coverageReporters=\"text\" --coverageReporters=\"html\" --coverageReporters=\"json\"",
-    "test:api": "npm run db:delete:dev && npm run db:create:dev && npm run migrate:dev && jest --coverage --coverageReporters=\"html\" --runInBand --testPathPattern=api",
+    "test:api": "npm run db:delete:dev && npm run db:create:dev && npm run migrate:dev && jest --coverage --config=\"jest_integration.config.js\" --coverageDirectory=\"./integration_tests_artifacts/coverage\" --testPathPattern=\"/api\" --coverageReporters=\"text\" --coverageReporters=\"html\" --coverageReporters=\"json\"",
     "docs:tsdocs": "typedoc --options typedoc.json",
     "docs:tsdocs:complete": "npm run build && npm run docs:tsdocs",
     "docs:swagger": "ts-node swagger-config.ts.ts",
@@ -106,7 +106,9 @@
     "eslint-detailed-reporter": "^0.9.0",
     "eslint-plugin-react": "^7.33.2",
     "husky": "^4.2.3",
-    "jest-html-reporter": "^3.0.0"
+    "jest-html-reporter": "^3.0.0",
+    "jest-html-reporters": "^3.1.5",
+    "mv": "^2.1.1"
   },
   "jest": {
     "testEnvironment": "node",
@@ -126,17 +128,6 @@
     ],
     "coveragePathIgnorePatterns": [
       "/node_modules/"
-    ],
-    "reporters": [
-      "default",
-      [
-        "jest-html-reporters",
-        {
-          "publicPath": "./reports",
-          "filename": "report.html",
-          "expand": true
-        }
-      ]
     ],
     "moduleFileExtensions": [
       "ts",
