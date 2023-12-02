@@ -12,9 +12,6 @@ report.html
 .idea
 .vscode
 /test_artifacts/
-/tsdocs/
 /code_quality_artifacts/
-/tech-documentation/
-/swagger_docs/
 /integration_tests_artifacts/
 /unit_tests_artifacts/

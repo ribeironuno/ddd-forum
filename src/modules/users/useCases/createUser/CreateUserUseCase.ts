@@ -62,6 +62,7 @@ export class CreateUserUseCase implements UseCase<CreateUserDTO, Promise<Respons
           ) as Response;
         }
       } catch (err) {
+        return left(new AppError.UnexpectedError(err)) as Response;
       }
 
 
