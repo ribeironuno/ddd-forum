@@ -34,8 +34,8 @@
   },
   "husky": {
     "hooks": {
-      "pre-commit": "npm run build",
-      "pre-push": "npm run build && npm run docs:tsdocs && npm run docs:swagger"
+      "pre-commit": "npm run build && npm run docs:tsdocs && npm run docs:swagger && git add tsdocs && git add swagger_docs",
+      "pre-push": "npm run build"
     }
   },
   "repository": {

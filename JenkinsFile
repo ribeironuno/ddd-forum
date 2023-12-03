@@ -72,22 +72,14 @@ pipeline {
                         echo 'Archiving tsdocs...'
                         archiveArtifacts 'tsdocs/**'
                     }
-
+                }
+                stage('Generate swagger') {
                     steps {
                         echo 'Generating swagger...'
                         bat 'npm run docs:swagger'
 
                         echo 'Archiving swagger...'
                         archiveArtifacts 'swagger_docs/**'
-                    }
-                }
-                stage('Generate swagger') {
-                    steps {
-                        echo 'Generating swagger..'
-                        bat 'npm run docs:swagger'
-
-                        echo 'Archiving swagger..'
-                        archiveArtifacts 'swagger-output.json'
                     }
                 }
             }
