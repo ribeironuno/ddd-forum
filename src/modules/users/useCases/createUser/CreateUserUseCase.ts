@@ -83,7 +83,7 @@ export class CreateUserUseCase implements UseCase<CreateUserDTO, Promise<Respons
       return right(Result.ok<void>());
 
     } catch (err) {
-      return left(new AppError.UnexpectedError(err)) as Response;
+      console.log("User not found")
     }
   }
 }

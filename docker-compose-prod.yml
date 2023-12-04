@@ -2,7 +2,7 @@ version: '3.5'
 
 services:
   ddd_forum_mysql:
-    image: mysql:latest
+    image: mysql:8.0.0
     container_name: ddd_forum_mysql
     networks:
       - ddd_forum_network
@@ -13,7 +13,6 @@ services:
       - MYSQL_DATABASE=${DDD_FORUM_DB_DEV_DB_NAME}
       - MYSQL_USER=${DDD_FORUM_DB_USER}
       - MYSQL_PASSWORD=${DDD_FORUM_DB_PASS}
-    command: --authentication_policy=mysql_native_password
     restart: always
 
   ddd_forum_redis:
