@@ -1,28 +1,65 @@
 #!/usr/bin/env groovy
 
 import java.text.SimpleDateFormat
+import groovy.transform.Field
+
+@Field 
+def branch
+
+def load_execution_properties(String payload) {
+    writeFile file: "./pipeline_scripts/payload.json", text: payload
+    def output = bat(returnStdout: true, script: "python ./pipeline_scripts/load_execution_properties.py").trim()
+    branch = output.split(';')[1].trim()
+}
+
+def tag(String message) {
+    if (branch != "null") {
+        bat "git tag $message && git push origin $message"
+    }
+}
 
 pipeline {
     agent any
+    
+    triggers {
+        GenericTrigger(
+            genericVariables: [
+                [key: 'PAYLOAD', value: '$', expressionType: 'JSONPath']
+            ]
+        )
+    }
+
     environment {
         DOCKERHUB_CREDENTIALS = credentials('dockerhub')
         BUILD_TIMESTAMP = new SimpleDateFormat("yyyy-MM-dd_HH'h'mm").format(new Date())
         BUILD = "${env.BUILD_ID}_${BUILD_TIMESTAMP}"
     }
+
     stages {
-        stage('Checkout') {
+        stage('Load Execution Properties') {
             steps {
-                echo "Checking out..."
+                load_execution_properties(env.PAYLOAD)
+            }
+        }
+        stage('Checkout') {
+            when {
+                expression { branch != "null" }
+            }
+            steps {
+                echo "Checking out branch $branch"
                 checkout scmGit(
-                        branches: [[name: '*/dev']],
-                        extensions: [],
-                        userRemoteConfigs: [
-                                [credentialsId: "odsoft_ssh_key",
-                                 url          : 'git@github.com:Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016.git']
-                        ])
+                    branches: [[name: "$branch"]],
+                    extensions: [],
+                    userRemoteConfigs: [
+                        [credentialsId: "odsoft_ssh_key",
+                        url: 'git@github.com:Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016.git']
+                    ])
             }
         }
         stage('Build') {
+            when {
+                expression { branch != "null" }
+            }
             steps {
                 echo 'Installing...'
                 bat 'npm install'
@@ -34,7 +71,10 @@ pipeline {
                 archiveArtifacts 'dist/**'
             }
         }
-        stage('Code Quality Analyses') {
+        stage('Code Quality Analysis') {
+            when {
+                expression { branch != "null" }
+            }
             steps {
                 echo 'Checking Code Quality...'
                 bat 'npm run check:code'
@@ -50,7 +90,10 @@ pipeline {
                 }
             }
         }
-        stage('Test') {
+        stage('Unit Tests') {
+            when {
+                expression { branch != "null" }
+            }
             steps {
                 echo 'Testing...'
                 bat 'npm run test:unit'
@@ -58,14 +101,17 @@ pipeline {
             post {
                 success {
                     echo 'Test succeeded!'
-                    archiveArtifacts 'test_artifacts/**'
+                    archiveArtifacts 'unit_tests_artifacts/**'
                 }
             }
         }
         stage('Integration Tests') {
+            when {
+                expression { branch != "null" }
+            }
             steps {
-                echo 'Testing Integration...'
-                bat 'cp .env.template .env'
+                echo 'Integration testing...'
+                bat 'copy .env.template .env'
                 bat 'npm run test:api'
             }
             post {
@@ -76,6 +122,9 @@ pipeline {
             }
         }
         stage('Documentation') {
+            when {
+                expression { branch != "null" }
+            }
             parallel {
                 stage('Generate tsdocs') {
                     steps {
@@ -97,7 +146,10 @@ pipeline {
                 }
             }
         }
-        stage('Deploy') {
+        stage('Deployment') {
+            when {
+                expression { branch == "master" }
+            }
             steps {
                 echo 'Deploying...'
                 bat "docker build . -t simaosantos1230212/ddd_forum:${BUILD}"
@@ -123,11 +175,11 @@ pipeline {
     }
     post {
         success {
-            bat "git tag Build#${BUILD}-Passed && git push origin Build#${BUILD}-Passed"
+            tag("Build#${BUILD}-Passed")
         }
 
         failure {
-            bat "git tag Build#${BUILD}-Failed && git push origin Build#${BUILD}-Failed"
+            tag("Build#${BUILD}-Failed")
         }
     }
 }
