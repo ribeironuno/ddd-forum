@@ -31,7 +31,7 @@
     "docs:swagger": "npx swagger-jsdoc -d swagger_config.json ./src/**/**.ts ./src/modules/users/infra/http/routes/index.ts -o ./swagger_output.json && node add_servers_to_swagger.mjs",
     "docs:swagger:complete": "npm run build && npm run docs:swagger",
     "check:code": "eslint dist -f node_modules/eslint-detailed-reporter/lib/detailed.js -o code_quality_artifacts/eslint_report.html",
-    "generate:pdf": "ts-node generate-pdf.mjs README.md"
+    "generate:pdf": "ts-node generate-pdf.ts README.md"
   },
   "husky": {
     "hooks": {

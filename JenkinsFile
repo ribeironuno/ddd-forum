@@ -3,7 +3,7 @@
 import java.text.SimpleDateFormat
 import groovy.transform.Field
 
-@Field 
+@Field
 def branch
 
 def load_execution_properties(String payload) {
@@ -12,7 +12,7 @@ def load_execution_properties(String payload) {
     branch = output.split(';')[1].trim()
 }
 
-def tag(String message) {
+def publish_tag(String message) {
     if (branch != "null") {
         bat "git tag $message && git push origin $message"
     }
@@ -20,7 +20,7 @@ def tag(String message) {
 
 pipeline {
     agent any
-    
+
     triggers {
         GenericTrigger(
             genericVariables: [
@@ -174,12 +174,18 @@ pipeline {
         }
     }
     post {
+        always {
+            echo 'Generating pdf...'
+            bat "npm run generate:pdf"
+            archiveArtifacts "README.pdf"
+        }
+
         success {
-            tag("Build#${BUILD}-Passed")
+            publish_tag("Build#${BUILD}-Passed")
         }
 
         failure {
-            tag("Build#${BUILD}-Failed")
+            publish_tag("Build#${BUILD}-Failed")
         }
     }
 }
