@@ -178,7 +178,6 @@ pipeline {
                     bat "docker push simaosantos1230212/ddd_forum:latest"
                 }
 
-
                 find_which_prod_is_running()
                 bat "docker rm $newProd"
                 bat "docker run -d --name $newProd --network ddd_forum_network simaosantos1230212/ddd_forum:latest"

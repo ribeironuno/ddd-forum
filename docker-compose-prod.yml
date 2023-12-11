@@ -1,4 +1,4 @@
-version: '3.5'
+version: "3.5"
 
 services:
   ddd_forum_mysql:
@@ -16,23 +16,55 @@ services:
     restart: always
 
   ddd_forum_redis:
-    image: redis:latest
     container_name: ddd_forum_redis
+    image: redis:latest
     networks:
       - ddd_forum_network
     ports:
       - "6379:6379"
     restart: always
 
-  adminer:
-    image: adminer
+  ddd_forum_adminer:
     container_name: ddd_forum_adminer
+    image: adminer
     networks:
       - ddd_forum_network
     depends_on:
       - ddd_forum_mysql
     ports:
       - 7070:8080
+    restart: always
+
+  prod_1:
+    container_name: prod_1
+    image: simaosantos1230212/ddd_forum:latest
+    networks:
+      - ddd_forum_network
+    depends_on:
+      - ddd_forum_mysql
+      - ddd_forum_redis
+    restart: always
+
+  prod_2:
+    container_name: prod_2
+    image: simaosantos1230212/ddd_forum:latest
+    networks:
+      - ddd_forum_network
+    depends_on:
+      - ddd_forum_mysql
+      - ddd_forum_redis
+    restart: always  
+
+  reverse_proxy:
+    container_name: reverse_proxy
+    image: nginx_reverse_proxy:latest
+    build:
+      context: ./nginx
+    networks:
+      - ddd_forum_network
+    ports:
+      - 3000:80
+      - 5001:81
     restart: always
 
 networks:
