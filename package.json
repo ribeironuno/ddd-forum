@@ -31,7 +31,8 @@
     "docs:swagger": "npx swagger-jsdoc -d swagger_config.json ./src/**/**.ts ./src/modules/users/infra/http/routes/index.ts -o ./swagger_output.json && node add_servers_to_swagger.mjs",
     "docs:swagger:complete": "npm run build && npm run docs:swagger",
     "check:code": "eslint dist -f node_modules/eslint-detailed-reporter/lib/detailed.js -o code_quality_artifacts/eslint_report.html",
-    "generate:pdf": "ts-node generate-pdf.ts README.md"
+    "generate:pdf": "ts-node generate-pdf.ts README.md",
+    "generate:submission-zip": "ts-node buildtools_scripts/generate_submission_zip.ts"
   },
   "husky": {
     "hooks": {
@@ -58,6 +59,7 @@
     "@types/jest": "^24.0.18",
     "@types/lodash": "^4.14.141",
     "@types/node": "^12.7.8",
+    "adm-zip": "^0.5.10",
     "apollo-server-express": "^2.11.0",
     "axios": "^0.21.2",
     "bcrypt-nodejs": "0.0.3",

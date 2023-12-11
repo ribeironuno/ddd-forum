@@ -94,7 +94,7 @@
 					<div class="tsd-signature tsd-kind-icon">server<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ApolloServer</span><span class="tsd-signature-symbol"> = new ApolloServer({typeDefs: [typeDefs,ForumTypeDefs,UserTypeDefs],resolvers: {DateTime: GraphQLDateTime,Post: {memberPostedBy: async (post, args, context) &#x3D;&gt; {const memberDetails &#x3D; await memberRepo.getMemberDetailsByPostLinkOrSlug(post.slug);return MemberDetailsMap.toDTO(memberDetails);}},Query: {posts: async (parent, args, context) &#x3D;&gt; {const response &#x3D; await getRecentPosts.execute({ });if (response.isRight()) {const postDetails &#x3D; response.value.getValue();return postDetails.map(PostDetailsMap.toDTO);} else {throw response.value;}}}}})</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016/blob/7fbca8c/src/shared/infra/http/graphql/server.ts#L20">src/shared/infra/http/graphql/server.ts:20</a></li>
+							<li>Defined in <a href="https://github.com/Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016/blob/ecf58d9/src/shared/infra/http/graphql/server.ts#L20">src/shared/infra/http/graphql/server.ts:20</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -104,7 +104,7 @@
 					<div class="tsd-signature tsd-kind-icon">type<wbr>Defs<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">DocumentNode</span><span class="tsd-signature-symbol"> = gql&#x60;scalar DateTimetype Query {_blank: String}&#x60;</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016/blob/7fbca8c/src/shared/infra/http/graphql/server.ts#L12">src/shared/infra/http/graphql/server.ts:12</a></li>
+							<li>Defined in <a href="https://github.com/Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016/blob/ecf58d9/src/shared/infra/http/graphql/server.ts#L12">src/shared/infra/http/graphql/server.ts:12</a></li>
 						</ul>
 					</aside>
 				</section>
@@ -121,7 +121,7 @@
 						<li class="tsd-description">
 							<aside class="tsd-sources">
 								<ul>
-									<li>Defined in <a href="https://github.com/Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016/blob/7fbca8c/src/shared/infra/http/graphql/server.ts#L48">src/shared/infra/http/graphql/server.ts:48</a></li>
+									<li>Defined in <a href="https://github.com/Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016/blob/ecf58d9/src/shared/infra/http/graphql/server.ts#L48">src/shared/infra/http/graphql/server.ts:48</a></li>
 								</ul>
 							</aside>
 							<h4 class="tsd-parameters-title">Parameters</h4>
