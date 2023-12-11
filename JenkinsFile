@@ -128,14 +128,26 @@ pipeline {
                 expression { branch != "null" }
             }
             steps {
-                echo 'Integration testing...'
-                bat 'copy .env.template .env'
-                bat 'npm run test:api'
+                steps {
+                    echo 'Integration testing...'
+                    bat 'copy .env.template .env'
+                    echo 'Preparing containers...'
+                    bat 'docker compose -f docker-compose-integration.yml build --no-cache'
+                    bat 'docker compose -f docker-compose-integration.yml up -d'
+                    sleep(time: 1, unit: 'MINUTES')
+                    bat 'npm run test:api'
+                }
             }
             post {
                 success {
-                    echo 'Test succeeded!'
                     archiveArtifacts 'integration_tests_artifacts/**'
+                    bat 'docker compose -f docker-compose-integration.yml down'
+                    echo 'Integration tests succeeded!'
+                }
+                failure {
+                    archiveArtifacts 'integration_tests_artifacts/**'
+                    bat 'docker compose -f docker-compose-integration.yml down'
+                    echo 'Integration tests failed!'
                 }
             }
         }

@@ -14,4 +14,17 @@ module.exports = {
             "outputPath": "./integration_tests_artifacts/test_report.html"
         }]
     ],
+    coverageReporters: [
+        "text",
+        "json",
+        "html"
+    ],
+    coverageThreshold: {
+        global: {
+            branches: 50,
+            functions: 50,
+            lines: 50,
+            statements: 50,
+        },
+    },
 };

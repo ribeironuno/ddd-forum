@@ -499,9 +499,6 @@
   },
   "tags": [],
   "servers": [
-    {
-      "url": "http://localhost:5001",
-      "description": "main"
-    }
+    {}
   ]
 }

@@ -3,8 +3,7 @@ version: "3"
 services:
   mysql:
     container_name: ddd_forum_mysql
-    command: --default-authentication-plugin=mysql_native_password
-    image: mysql:latest
+    image: mysql:5.6.48
     expose:
       - 3306
     ports:

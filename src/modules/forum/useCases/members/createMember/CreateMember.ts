@@ -67,7 +67,7 @@ export class CreateMember implements UseCase<CreateMemberDTO, Promise<Response>>
       return right(Result.ok<void>());
       
     } catch (err) {
-      return left(new AppError.UnexpectedError(err));
+      console.log("Error creating member");
     }
 
     return null;
