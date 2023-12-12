@@ -26,8 +26,8 @@ def publish_tag(String message) {
 
 def find_which_prod_is_running() {
     def output = bat(script: "docker inspect -f {{.State.Running}} prod_1", returnStatus: true)
-    
-    if(output == 0) { // container with name 'prod1' is running
+
+    if (output == 0) { // container with name 'prod1' is running
         currentProd = "prod_1"
         newProd = "prod_2"
     } else { // container with name 'prod2' is running
@@ -41,9 +41,9 @@ pipeline {
 
     triggers {
         GenericTrigger(
-            genericVariables: [
-                [key: 'PAYLOAD', value: '$', expressionType: 'JSONPath']
-            ]
+                genericVariables: [
+                        [key: 'PAYLOAD', value: '$', expressionType: 'JSONPath']
+                ]
         )
     }
 
@@ -128,15 +128,13 @@ pipeline {
                 expression { branch != "null" }
             }
             steps {
-                steps {
-                    echo 'Integration testing...'
-                    bat 'copy .env.template .env'
-                    echo 'Preparing containers...'
-                    bat 'docker compose -f docker-compose-integration.yml build --no-cache'
-                    bat 'docker compose -f docker-compose-integration.yml up -d'
-                    sleep(time: 1, unit: 'MINUTES')
-                    bat 'npm run test:api'
-                }
+                echo 'Integration testing...'
+                bat 'copy .env.template .env'
+                echo 'Preparing containers...'
+                bat 'docker compose -f docker-compose-integration.yml build --no-cache'
+                bat 'docker compose -f docker-compose-integration.yml up -d'
+                sleep(time: 1, unit: 'MINUTES')
+                bat 'npm run test:api'
             }
             post {
                 success {
@@ -176,6 +174,26 @@ pipeline {
                 }
             }
         }
+        stage('Generate pdf') {
+            when {
+                expression { branch != "null" }
+            }
+            steps {
+                echo 'Generating pdf..'
+                bat 'npm run generate:pdf'
+                archiveArtifacts 'README.pdf'
+            }
+        }
+        stage('Generate zip') {
+            when {
+                expression { branch != "null" }
+            }
+            steps {
+                echo 'Generating zip..'
+                bat 'npm run generate:submission-zip'
+                archiveArtifacts 'submission_g016.zip'
+            }
+        }
         stage('Deployment') {
             when {
                 expression { branch == "master" }
@@ -200,12 +218,6 @@ pipeline {
         }
     }
     post {
-        always {
-            echo 'Generating pdf...'
-            bat "npm run generate:pdf"
-            archiveArtifacts "README.pdf"
-        }
-
         success {
             publish_tag("Build#${BUILD}-Passed")
         }
