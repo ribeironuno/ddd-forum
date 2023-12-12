@@ -190,3 +190,184 @@ Examples of using the API (without authentication, using postman)
   **3. After Running Tests**
 
   Stop the backend by hitting Ctrl+C in the terminal where the backend is running.
+
+---
+
+---
+
+---
+
+<h1 align="center">REPORT GROUP 16</h1>
+
+## X. Code Quality and Integration Tests
+
+> Rui Neto (1230211) was the student responsible for this specific concern.
+
+### X.1 Code quality
+
+Code quality is a crucial aspect of software development that directly impacts the reliability, maintainability, and overall success of a project. It refers to the degree to which a codebase adheres to best practices, standards, and is free from defects or errors.
+
+To ensure and maintain code quality, we established and enforced code quality thresholds. These thresholds are predefined criteria or standards that code must meet to be considered acceptable. Setting and enforcing these thresholds helped maintain a healthy codebase by catching issues early.
+
+To complete this process, the chosen tool was **ESLint**.
+The following dependencies were included in ```package.json```.
+
+```json
+"@typescript-eslint/eslint-plugin": "^5.0.0",
+"@typescript-eslint/parser": "^5.0.0",
+"eslint": "^6.1.0",
+"eslint-detailed-reporter": "^0.9.0",
+"eslint-plugin-react": "^7.33.2"
+```
+
+**ESLint** is a static code analysis tool that helps identify and fix problems in JavaScript and TypeScript code. It provides configurable rules to enforce coding standards.
+
+Its integration into our development workflow helped create a proactive approach to code quality, aligning with best practices.
+
+
+#### X.1.1 Code quality rules
+
+The following code is located in file ```.eslintrc.json``` inside root directory. This file is responsible for defining the set of rules needed for the code to be healthy.
+
+```json
+{
+  "env": {
+    "browser": true
+  },
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "ecmaFeatures": {
+      "jsx": true
+    },
+    "ecmaVersion": 12
+  },
+  "plugins": [
+    "react",
+    "@typescript-eslint"
+  ],
+  "rules": {
+    "capitalized-comments": [
+      "error",
+      "always",
+      {
+        "ignoreConsecutiveComments": true
+      }
+    ],
+    "eqeqeq": [
+      "error",
+      "smart"
+    ],
+    "max-classes-per-file": [
+      "error",
+      10
+    ],
+    "getter-return": "error",
+    "for-direction": "error",
+    "no-duplicate-imports": "error",
+    "no-self-compare": "error",
+    "no-empty": "error"
+  }
+}
+```
+
+#### X.1.1.1 capitalized-comments
+
+Comments are useful for leaving information for future developers. In order for that information to be useful and not distracting, it is sometimes desirable for comments to follow a particular style. Many developers would agree that a consistent style can improve a project’s maintainability.
+
+This rule aims to enforce a consistent style of comments across the codebase, specifically by requiring a capitalized letter as the first word character in a comment. This rule will not issue warnings when non-cased letters are used.
+
+This rule is set to require a non-lowercase letter at the beginning of comments.
+
+**ignoreConsecutiveComments:** the rule will not report on a comment which violates the rule, as long as the comment immediately follows another comment.
+
+#### X.1.1.2 eqeqeq
+
+It is considered good practice to use the type-safe equality operators === and !== instead of their regular counterparts == and !=. The reason for this is that == and != do type coercion which follows the rather obscure Abstract Equality Comparison Algorithm.
+
+If one of those occurs in an innocent-looking statement such as a == b the actual problem is very difficult to spot.
+
+This rule is aimed at eliminating the type-unsafe equality operators.
+
+**smart** option enforces the use of === and !== except for these cases:
+
+* Comparing two literal values;
+* Evaluating the value of typeof;
+* Comparing against null.
+
+#### X.1.1.3. max-classes-per-file
+
+Files containing multiple classes can often result in a less navigable and poorly structured codebase. Best practice is to keep each file limited to a single responsibility.
+
+This rule enforces that each file may contain only a particular number of classes and no more.
+
+#### X.1.1.4 getter-return
+
+The get syntax binds an object property to a function that will be called when that property is looked up.
+
+This rule enforces that a return statement is present in property getters.
+
+#### X.1.1.5. for-direction
+
+Enforce "for" loop update clause moving the counter in the right direction
+
+A for loop with a stop condition that can never be reached, such as one with a counter that moves in the wrong direction, will run infinitely. While there are occasions when an infinite loop is intended, the convention is to construct such loops as while loops. More typically, an infinite for loop is a bug.
+
+This rule forbids for loops where the counter variable changes in such a way that the stop condition will never be met. For example, if the counter variable is increasing (i.e. i++) and the stop condition tests that the counter is greater than zero (i >= 0) then the loop will never exit.
+
+#### X.1.1.6. no-duplicate-imports
+
+Using a single import statement per module will make the code clearer because we can see everything being imported from that module on one line.
+
+This rule requires that all imports from a single module that can be merged exist in a single import statement.
+
+#### X.1.1.7. no-self-compare
+
+Comparing a variable against itself is usually an error, either a typo or refactoring error. It is confusing and may potentially introduce a runtime error.
+
+The only time you would compare a variable against itself is when you are testing for NaN. However, it is far more appropriate to use typeof x === 'number' && isNaN(x) or the Number.isNaN function for that use case rather than leaving the reader of the code to determine the intent of self comparison.
+
+This error is raised to highlight a potentially confusing and potentially pointless piece of code. There are almost no situations in which we would need to compare something to itself.
+
+#### X.1.1.8. no-empty
+
+Empty block statements, while not technically errors, usually occur due to refactoring that wasn’t completed. They can cause confusion when reading code.
+
+This rule disallows empty block statements. This rule ignores block statements which contain a comment (for example, in an empty catch or finally block of a try statement to indicate that execution should continue regardless of errors).
+
+### X.1.2 Applying ESLint tool
+
+To use the ESLint tool, we created a script inside ```package.json``` called ```check:code```. This script is resposible for generate an HTML report inside the directory ```./code_quality_artifacts```.
+
+```json
+"check:code": "eslint dist -f node_modules/eslint-detailed-reporter/lib/detailed.js -o code_quality_artifacts/eslint_report.html"
+```
+
+### X.1.3 Code quality stage addition to pipeline
+
+Now, to check the code quality in the pipeline, we just added the script created before inside ```stage('Code Quality Analysis')```
+
+* If the code matches the rules defined, means that it's healthy so the pipeline proceeds and the report is published.
+* If the code is not healthy, the pipeline fails and the report is also published, so the developer can see why it failed and solve the problems.
+
+
+```pipeline
+stage('Code Quality Analysis') {
+    when {
+        expression { branch != "null" }
+    }
+    steps {
+        echo 'Checking Code Quality...'
+        bat 'npm run check:code'
+    }
+    post {
+        success {
+            archiveArtifacts 'code_quality_artifacts/**'
+            echo 'Code Quality Analyses succeed. Report archived.'
+        }
+        failure {
+            archiveArtifacts 'code_quality_artifacts/**'
+            echo 'Code Quality Analyses failed. Report archived.'
+        }
+    }
+}
+```
