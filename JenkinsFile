@@ -133,16 +133,18 @@ pipeline {
                 echo 'Preparing containers...'
                 bat 'docker compose -f docker-compose-integration.yml build --no-cache'
                 bat 'docker compose -f docker-compose-integration.yml up -d'
-                sleep(time: 1, unit: 'MINUTES')
-                bat 'npm run test:api'
+                sleep time: 30, unit: 'SECONDS'
+                bat 'sh ./get_test_api_result.sh'
             }
             post {
                 success {
+                    bat 'sh ./copy_integration_tests_artifacts_from_container.sh'
                     archiveArtifacts 'integration_tests_artifacts/**'
                     bat 'docker compose -f docker-compose-integration.yml down'
                     echo 'Integration tests succeeded!'
                 }
                 failure {
+                    bat 'sh ./copy_integration_tests_artifacts_from_container.sh'
                     archiveArtifacts 'integration_tests_artifacts/**'
                     bat 'docker compose -f docker-compose-integration.yml down'
                     echo 'Integration tests failed!'

@@ -1,49 +1,41 @@
-version: "3"
+version: "3.5"
 
 services:
   mysql:
     container_name: ddd_forum_mysql
     image: mysql:5.6.48
-    expose:
-      - 3306
-    ports:
-      - 3306:3306
+    networks:
+      - ddd_forum_network_integration
     environment:
       - MYSQL_ROOT_PASSWORD=rootpwd
       - MYSQL_DATABASE=${DDD_FORUM_DB_DEV_DB_NAME}
       - MYSQL_USER=${DDD_FORUM_DB_USER}
       - MYSQL_PASSWORD=${DDD_FORUM_DB_PASS}
-
-  adminer:  
-    container_name: ddd_forum_adminer
-    image: adminer
-    depends_on:
-      - mysql
-    expose:
-      - 8080
-    ports:
-      - 8080:8080
+    restart: always
 
   redis:
     container_name: ddd_forum_redis
     image: redis:latest
-    expose:
-      - 6379
-    ports:  
-      - 6379:6379
+    networks:
+      - ddd_forum_network_integration
+    restart: always
 
   app:
     container_name: ddd_forum_app
     build:
       context: .
       dockerfile: Dockerfile
+    networks:
+      - ddd_forum_network_integration
     depends_on:
       - mysql
       - redis
-    expose:
+    ports:
       - 3000
       - 5001
-    ports: 
-        - 3000:3000
-        - 5001:5001
- 
+    restart: always
+
+networks:
+  ddd_forum_network_integration:
+    name: ddd_forum_network_integration
+    driver: bridge
