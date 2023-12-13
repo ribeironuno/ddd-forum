@@ -1,63 +1,16 @@
 version: "3.5"
 
 services:
-  ddd_forum_mysql:
-    image: mysql:8.0.0
-    container_name: ddd_forum_mysql
-    networks:
-      - ddd_forum_network
-    ports:
-      - "3306:3306"
-    environment:
-      - MYSQL_ROOT_PASSWORD=rootpwd
-      - MYSQL_DATABASE=${DDD_FORUM_DB_DEV_DB_NAME}
-      - MYSQL_USER=${DDD_FORUM_DB_USER}
-      - MYSQL_PASSWORD=${DDD_FORUM_DB_PASS}
-    restart: always
-
-  ddd_forum_redis:
-    container_name: ddd_forum_redis
-    image: redis:latest
-    networks:
-      - ddd_forum_network
-    ports:
-      - "6379:6379"
-    restart: always
-
-  ddd_forum_adminer:
-    container_name: ddd_forum_adminer
-    image: adminer
-    networks:
-      - ddd_forum_network
-    depends_on:
-      - ddd_forum_mysql
-    ports:
-      - 7070:8080
-    restart: always
-
   prod_1:
     container_name: prod_1
-    image: simaosantos1230212/ddd_forum:latest
+    image: simaosantos1230212/ddd_forum:1.1
     networks:
       - ddd_forum_network
-    depends_on:
-      - ddd_forum_mysql
-      - ddd_forum_redis
-    restart: always
-
-  prod_2:
-    container_name: prod_2
-    image: simaosantos1230212/ddd_forum:latest
-    networks:
-      - ddd_forum_network
-    depends_on:
-      - ddd_forum_mysql
-      - ddd_forum_redis
-    restart: always  
+    command: ["ddd_forum_mysql_prod_1", "prod"]
 
   reverse_proxy:
     container_name: reverse_proxy
-    image: nginx_reverse_proxy:latest
+    image: nginx_reverse_proxy:stable-alpine3.17-slim
     build:
       context: ./nginx
     networks:
@@ -71,3 +24,4 @@ networks:
   ddd_forum_network:
     name: ddd_forum_network
     driver: bridge
+

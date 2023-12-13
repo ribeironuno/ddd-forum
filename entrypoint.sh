@@ -2,7 +2,9 @@
 
 echo "Waitin for mysql to start..."
 
-while ! nc -z ddd_forum_mysql 3306; do
+sed -i "s/ddd_forum_mysql/$1/g" ./.env
+
+while ! nc -z $1 3306; do
   sleep 10
 done
 
@@ -14,6 +16,11 @@ done
  
 echo "REDIS started"
 
-npm run db:create:dev
-npm run migrate:dev
-npm run start:both
+if [ "$2" = "dev" ]; then
+  npm run db:create:dev
+  npm run migrate:dev
+  npm run start:both
+else
+  npm run start:prod
+fi
+

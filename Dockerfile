@@ -21,4 +21,5 @@ RUN cd public/app && npm i
 
 RUN chmod +x entrypoint.sh
 
-CMD ["./entrypoint.sh"]
+ENTRYPOINT ["./entrypoint.sh"]
+CMD ["ddd_forum_mysql", "dev"]

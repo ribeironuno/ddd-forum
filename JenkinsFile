@@ -4,18 +4,36 @@ import java.text.SimpleDateFormat
 import groovy.transform.Field
 
 @Field
-def branch
+def branch 
 
 @Field
-def currentProd
+def blue_green_state = [currentProd: "", newProd: ""]
 
 @Field
-def newProd
+def rollback = [action: "", rollback_migration_v: "", image:""]
+
 
 def load_execution_properties(String payload) {
-    writeFile(file: "./pipeline_scripts/payload.json", text: payload, encoding: "UTF-8")
-    def output = bat(returnStdout: true, script: "python ./pipeline_scripts/load_execution_properties.py").trim()
-    branch = output.split(';')[1].trim()
+    def payloadObj = readJSON text: payload
+
+    if(payloadObj.action != "closed" && payloadObj.action != "opened" && payloadObj.action != "rollback") {
+        // handles github hooks that aren't supposed to trigger pipeline (pull_request.assgined, pull_request.labeled, etc.)
+        branch = "null"
+
+    } else if(payloadObj.action == "closed" && payloadObj.pull_request.merged == true) {
+        // pipeline runs for a branch that has recently received new contributions
+        branch = payloadObj.pull_request.base.ref
+
+    } else if(payloadObj.action == "opened") {
+        // pipeline runs for a branch that wants to be merged
+        branch = payloadObj.pull_request.head.ref
+
+    } else {
+        branch = "master"
+        rollback.action = payloadObj.action
+        rollback.rollback_migration_v = payloadObj.rollback_migration_v
+        rollback.image = payloadObj.image
+    }
 }
 
 def publish_tag(String message) {
@@ -25,15 +43,92 @@ def publish_tag(String message) {
 }
 
 def find_which_prod_is_running() {
-    def output = bat(script: "docker inspect -f {{.State.Running}} prod_1", returnStatus: true)
+    if(bat(script: "@docker inspect prod_1 -f json", returnStatus: true) != 0) {
+        blue_green_state.currentProd = "prod_2"
+        blue_green_state.newProd = "prod_1"
+        return
+    } 
 
-    if (output == 0) { // container with name 'prod1' is running
-        currentProd = "prod_1"
-        newProd = "prod_2"
-    } else { // container with name 'prod2' is running
-         currentProd = "prod_2"
-         newProd = "prod_1"
+    def output_json = bat(script: "@docker inspect prod_1 -f json", returnStdout: true).trim()
+    def output_object = readJSON text: output_json
+
+    if (output_object[0]["State"]["Running"] == true) { 
+        // container with name 'prod1' is running
+        blue_green_state.currentProd = "prod_1"
+        blue_green_state.newProd = "prod_2"
+    } else { 
+        // container with name 'prod2' is running
+        blue_green_state.currentProd = "prod_2"
+        blue_green_state.newProd = "prod_1"
     }
+}
+
+def create_new_db(new_db_container, current_db_container) {
+    //check if a container with the same name already exists
+    if (bat(script: "@docker container inspect $new_db_container", returnStatus: true) == 0) {
+        bat "docker rm $new_db_container"
+    }
+
+    //check if a volume with the same name already exists
+    if (bat(script: "@docker volume inspect v_$new_db_container", returnStatus: true) == 0) {
+        bat "docker volume rm v_$new_db_container"
+    }
+
+    //put db in read mode
+    bat """ 
+    docker exec -i $current_db_container mysql -uroot -prootpwd -e "FLUSH TABLES WITH READ LOCK; SET GLOBAL read_only = 1;"
+    """
+    // clone mysql volume
+    bat """
+    docker run --rm --volumes-from $current_db_container -v v_$new_db_container:/target alpine sh -c "cp -rp /var/lib/mysql/. /target"
+    """
+    //start new db container with cloned volume
+    bat "docker run -d --name $new_db_container --volume v_$new_db_container:/var/lib/mysql --network ddd_forum_network mysql:5.6.48" 
+}
+
+def get_flyway_schema_version() {
+    def output_json = bat(script: "@docker run --rm --network ddd_forum_network -v $WORKSPACE/flyway/conf:/flyway/conf redgate/flyway:10.2 info -outputType=json", returnStdout: true).trim()
+    def output_object = readJSON text: output_json
+    echo "$output_object"
+    return output_object.schemaVersion
+}
+
+def db_migrations(String database) {
+    def migrate_conf = readFile('flyway/migrate-conf.json').trim()
+    def migrate_conf_obj = readJSON text: migrate_conf
+
+    if(rollback.action == "rollback" && rollback.rollback_migration_v != "") {
+        bat "python ./pipeline_scripts/flyway_conf_handler.py $database"
+        def flyway_v = get_flyway_schema_version()
+        bat "python ./pipeline_scripts/migration_version_handler.py $rollback.rollback_migration_v $flyway_v rollback"        
+        bat "docker run --rm --network ddd_forum_network -v $WORKSPACE/flyway/migrations/tmp:/flyway/sql -v $WORKSPACE/flyway/conf:/flyway/conf redgate/flyway:10.2 migrate"
+    } else if (migrate_conf_obj.migrate == "true") {
+        bat "python ./pipeline_scripts/flyway_conf_handler.py $database"
+        def flyway_v = get_flyway_schema_version()
+        bat "python ./pipeline_scripts/migration_version_handler.py null $flyway_v forward"
+        bat "docker run --rm --network ddd_forum_network -v $WORKSPACE/flyway/migrations/tmp:/flyway/sql -v $WORKSPACE/flyway/conf:/flyway/conf redgate/flyway:10.2 migrate"   
+    }
+}
+
+def blue_green(String image) {
+    find_which_prod_is_running()
+    def new_db_container = "ddd_forum_mysql_$blue_green_state.newProd"
+    def current_db_container = "ddd_forum_mysql_" + blue_green_state.currentProd
+
+    //check if a container with the same name already exists
+    if (bat(script: "@docker inspect $blue_green_state.newProd", returnStatus: true) == 0) {
+        bat "docker rm $blue_green_state.newProd"
+    }
+
+    create_new_db(new_db_container, current_db_container)
+    db_migrations(new_db_container)
+
+    bat "docker run -d --name $blue_green_state.newProd --network ddd_forum_network simaosantos1230212/ddd_forum:$image $new_db_container prod"
+    sleep time: 10, unit: 'SECONDS'
+    // run smoke tests
+    bat "docker exec -d reverse_proxy sh /etc/nginx/switch_deploy.sh $blue_green_state.newProd"
+    bat "docker stop $blue_green_state.currentProd"
+    bat "docker stop $current_db_container"
 }
 
 pipeline {
@@ -198,34 +293,37 @@ pipeline {
         }
         stage('Deployment') {
             when {
-                expression { branch == "master" }
+                expression { branch == "master" &&  rollback.action != "rollback"}
             }
             steps {
                 echo 'Deploying...'
-                bat "docker build . -t simaosantos1230212/ddd_forum:${BUILD}"
-                bat "docker tag simaosantos1230212/ddd_forum:${BUILD} simaosantos1230212/ddd_forum:latest"
+                bat "docker build . -t simaosantos1230212/ddd_forum:$BUILD"
+                bat "docker tag simaosantos1230212/ddd_forum:$BUILD simaosantos1230212/ddd_forum:latest"
                 withCredentials([usernamePassword(credentialsId: "dockerhub", passwordVariable: 'PASSWORD', usernameVariable: 'USER')]) {
-                    bat "echo ${PASSWORD}| docker login --username ${USER} --password-stdin"
-                    bat "docker push simaosantos1230212/ddd_forum:${BUILD}"
+                    bat "echo $PASSWORD| docker login --username $USER --password-stdin"
+                    bat "docker push simaosantos1230212/ddd_forum:$BUILD"
                     bat "docker push simaosantos1230212/ddd_forum:latest"
                 }
-
-                find_which_prod_is_running()
-                bat "docker rm $newProd"
-                bat "docker run -d --name $newProd --network ddd_forum_network simaosantos1230212/ddd_forum:latest"
-                sleep time: 10, unit: 'SECONDS'
-                bat "docker exec -d reverse_proxy sh /etc/nginx/switch_deploy.sh $newProd"
-                bat "docker stop $currentProd"
+                blue_green("latest")
+            }
+        }
+        stage('Deployment - Rollback') {
+            when {
+                expression { rollback.action == "rollback"}
+            }
+            steps {
+                echo 'Rolling back to the last good state...'
+                blue_green(rollback.image)
             }
         }
     }
     post {
         success {
-            publish_tag("Build#${BUILD}-Passed")
+            publish_tag("Build#$BUILD-Passed")
         }
 
         failure {
-            publish_tag("Build#${BUILD}-Failed")
+            publish_tag("Build#$BUILD-Failed")
         }
     }
 }
