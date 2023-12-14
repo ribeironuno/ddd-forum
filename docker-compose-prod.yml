@@ -10,7 +10,7 @@ services:
 
   reverse_proxy:
     container_name: reverse_proxy
-    image: nginx_reverse_proxy:stable-alpine3.17-slim
+    image: nginx_reverse_proxy
     build:
       context: ./nginx
     networks:
