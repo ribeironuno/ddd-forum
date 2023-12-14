@@ -721,35 +721,48 @@ stage('Documentation') {
 
 ### X.2 TSDoc documentation
 
-TSDoc is a way of standardizing TypeScript documentation, so that all documentation-generating tools have a standard and there is uniformity between tools.
+TSDoc is a way of standardizing TypeScript documentation, so that all documentation-generating tools have a standard and
+there is uniformity between tools.
 
-TSDoc alone doesn't generate output like HTML UIs, or markdown reports, because a parser is needed. The parser will interpret the comments in TSDoc format, and will transform them to the documentation itself.
+TSDoc alone doesn't generate output like HTML UIs, or markdown reports, because a parser is needed. The parser will
+interpret the comments in TSDoc format, and will transform them to the documentation itself.
 
-There are some options, and for this case it was analyzed the [TypeDoc]("https://github.com/TypeStrong/typedoc") and, once again, the API Extractor. Both tools have the ability to parse TSDoc into documentation itself, with API Extractor being more robust in terms of functions, but bringing more complexity, for this reason and adding to the fact that TypeDoc has a more appealing UI, less complex operation and documentation, the TypeDoc tool was chosen.
+There are some options, and for this case it was analyzed the [TypeDoc]("https://github.com/TypeStrong/typedoc") and,
+once again, the API Extractor. Both tools have the ability to parse TSDoc into documentation itself, with API Extractor
+being more robust in terms of functions, but bringing more complexity, for this reason and adding to the fact that
+TypeDoc has a more appealing UI, less complex operation and documentation, the TypeDoc tool was chosen.
 
-In order to obtain the TSDoc, as depicted in the code snippet below, it's necessary to annotate classes, methods, variables, and the like. In this particular instance, descriptions, return descriptions, and class visibility are being specified. Notably, TypeDoc will automatically link the types which is not necessary to mark the 'return as the type X', because of the nature of Typescript.
+In order to obtain the TSDoc, as depicted in the code snippet below, it's necessary to annotate classes, methods,
+variables, and the like. In this particular instance, descriptions, return descriptions, and class visibility are being
+specified. Notably, TypeDoc will automatically link the types which is not necessary to mark the 'return as the type X',
+because of the nature of Typescript.
 
 ```ts
   /**
-   * Gets the aggregate ID associated with the event.
-   * In this case, it returns the ID of the post.
-   * @returns The unique entity ID of the post.
-   * @public
-   */
-  getAggregateId(): UniqueEntityID {
+ * Gets the aggregate ID associated with the event.
+ * In this case, it returns the ID of the post.
+ * @returns The unique entity ID of the post.
+ * @public
+ */
+getAggregateId()
+:
+UniqueEntityID
+{
     return this.post.id;
-  }
+}
 ```
 
 #### X.2.1 Task
 
-For this task it was necessary the [TypeDoc dependency](https://www.npmjs.com/package/typedoc), what is described in the code bellow.
+For this task it was necessary the [TypeDoc dependency](https://www.npmjs.com/package/typedoc), what is described in the
+code bellow.
 
 ```json
   "typedoc": "^0.16.11",
 ```
 
-With the dependency installed it was necessary to create the npm task to be executed in the `package.json` file, as it showed as follows:
+With the dependency installed it was necessary to create the npm task to be executed in the `package.json` file, as it
+showed as follows:
 
 ```json
     "docs:tsdocs": "typedoc --options typedoc.json",
@@ -769,12 +782,17 @@ For the execution of the task it's necessary to create the `typedoc.json` file t
 }
 ```
 
-This file marks the output directity wiht `out`, excludes the test files,and the entry point files with `excludes`. The others two fields describes the title and the theme to be used.
-
+This file marks the output directity wiht `out`, excludes the test files,and the entry point files with `excludes`. The
+others two fields describes the title and the theme to be used.
 
 #### X.2.1 Pipeline
 
-In the code below, it's possible to observe the pipeline referencing the generation and publication of TSDoc, similar to what was demonstrated in the Swagger section. Both tasks run in parallel because they serve the same purpose, allowing us to enhance performance. To execute the TSDoc task, it is necessary to run the previously created task, archiving the artifacts, and then publish it. The publication action uses the [HTML Publisher](https://www.jenkins.io/doc/pipeline/steps/htmlpublisher/) that serves the purpose to make it available in the build UI.
+In the code below, it's possible to observe the pipeline referencing the generation and publication of TSDoc, similar to
+what was demonstrated in the Swagger section. Both tasks run in parallel because they serve the same purpose, allowing
+us to enhance performance. To execute the TSDoc task, it is necessary to run the previously created task, archiving the
+artifacts, and then publish it. The publication action uses
+the [HTML Publisher](https://www.jenkins.io/doc/pipeline/steps/htmlpublisher/) that serves the purpose to make it
+available in the build UI.
 
 ```groovy
 stage('Documentation') {
@@ -806,19 +824,152 @@ stage('Documentation') {
 }
 ```
 
-**Note**: It is considered a good practice to enforce documentation generation every time a push is made to the remote repository. This ensures the presence of consistently updated documentation in the repository. This is inspired and based on the [API extractor demo api report](https://api-extractor.com/pages/overview/demo_api_report/), which emphasizes that developers should commit the updated report file as part of their pull request (PR). As a result, this practice were been integrated into the push hooks, not on the push, but in every commit, as shown in the piece of code extracted from the `package.json`.
+**Note**: It is considered a good practice to enforce documentation generation every time a push is made to the remote
+repository. This ensures the presence of consistently updated documentation in the repository. This is inspired and
+based on the [API extractor demo api report](https://api-extractor.com/pages/overview/demo_api_report/), which
+emphasizes that developers should commit the updated report file as part of their pull request (PR). As a result, this
+practice were been integrated into the push hooks, not on the push, but in every commit, as shown in the piece of code
+extracted from the `package.json`.
 
 ```json
 . . .
-  "husky": {
-    "hooks": {
-      "pre-commit": "npm run build && && npm run docs:tsdocs && npm run docs:swagger && git add tsdocs && git add swagger_docs",
-      "pre-push": "npm run build "
-    }
-  },
+"husky": {
+"hooks": {
+"pre-commit": "npm run build && && npm run docs:tsdocs && npm run docs:swagger && git add tsdocs && git add swagger_docs",
+"pre-push": "npm run build "
+}
+},
 . . .
 ```
 
-After some time, it became evident that understanding commits' changes was challenging due to numerous conflicts arising in the output files of tsdocs. Moreover, the frequent publication of documentation with every successful build seemed unjustifiable. To address this, a mechanism to detect changes in documentation could be implemented. Consequently, documentation regeneration would occur only during a push request, enhancing efficiency before committing changes to the repository.
+After some time, it became evident that understanding commits' changes was challenging due to numerous conflicts arising
+in the output files of tsdocs. Moreover, the frequent publication of documentation with every successful build seemed
+unjustifiable. To address this, a mechanism to detect changes in documentation could be implemented. Consequently,
+documentation regeneration would occur only during a push request, enhancing efficiency before committing changes to the
+repository.
 
 > Note: This strategy was not implemented and the ts-doc and swagger files could have outdated versions.
+
+### X.3 Generate the Report PDF
+
+To achieve the goal of generating documentation, the [markdown-pdf](https://www.npmjs.com/package/markdown-pdf)
+dependency was utilized. It was incorporated into the project by adding the following entry in the `package.json` file:
+
+```json
+    "markdown-pdf": "^11.0.0",
+```
+
+The previously mentioned dependency was employed in a dedicated script, outlined in the code snippet below. This script
+takes a list of files passed as args and iterates through each one, utilizing the conversion functionality provided by
+the dependency. As a result, the files are successfully transformed into PDF format.
+
+```ts
+import markdownpdf from "markdown-pdf";
+
+// Remove the first two 'keywords' ('node generate-pdf.ts')
+const inputFiles = process.argv.slice(2);
+
+// Check if remains files to be searched
+if (inputFiles.length === 0) {
+    console.error("Please provide input Markdown files. Usage: node generate-pdf.mjs FILE1.md FILE2.md .... ");
+    process.exit(1);
+}
+
+// Convert each md file to pdf, assigning the same name
+inputFiles.forEach((inputFile) => {
+    const outputFile = `${inputFile.replace(/\.[^/.]+$/, "")}.pdf`;
+    markdownpdf().from(inputFile).to(outputFile, function () {
+        console.log(`File converted to PDF! The converted file is ${outputFile}`);
+    });
+});
+
+
+```
+
+The script is encapsulated in a npm task, in order to be possible to run it via CLI and call it in the pipeline. The
+script will pass the README.md file directly, as it's shown:
+
+```json
+    "generate:pdf": "ts-node buildtools_scripts/generate-pdf.ts README.md",
+```
+
+#### X.3.1 Pipeline
+
+In order to run the task in the pipeline it was created a stage as is shown in the code snippet bellow. Where it runs
+the npm task and archives the generated pdf on Jenkins.
+
+```groovy
+stage('Generate pdf') {
+    when {
+        expression { branch != "null" }
+    }
+    steps {
+        echo 'Generating pdf..'
+        bat 'npm run generate:pdf'
+        archiveArtifacts 'README.pdf'
+    }
+}
+```
+
+### X.4 Generate the submission zip file
+
+The strategy used to generate the zip is similar to that used to generate the pdf, in the sense that a dedicated script
+has been crafted to execute the necessary operations, and this script will subsequently be invoked from npm tasks.
+
+For this case it was used the dependency [adm-zip](https://www.npmjs.com/package/adm-zip) and it was described in
+the `package.json` like the following:
+
+```json
+    "adm-zip": "^0.5.10",
+```
+
+The script, crafted with the utilization of the AdmZip dependency,
+is detailed in the code snippet below. It employs the AdmZip library to add the necessary files and folders for zipping,
+subsequently creating the zip file. The output file name is determined for submission.
+The only file that is tolerable to not exists is the Self Assessment because it will be written towards the end
+
+```ts
+import AdmZip from 'adm-zip';
+
+try {
+    const zip = new AdmZip();
+    const outputFile = "./submission_g016.zip";
+    zip.addLocalFile("./README.pdf", "");
+    zip.addLocalFile("./JenkinsFile", "");
+    zip.addLocalFolder("./swagger_docs/", "swagger-docs");
+    zip.addLocalFolder("./tsdocs/", "tsdocs");
+    try {
+        zip.addLocalFile("/self-assessment-g016.pdf", "");
+    } catch (e) {
+        console.warn(`The Self Assessment file was not found - Tolerable and ignored.`);
+    }
+    zip.writeZip(outputFile);
+    console.log(`Created ${outputFile} successfully`);
+} catch (e) {
+    throw new Error(`Something went wrong: ${e.message}`);
+}
+```
+
+After the script created it was possible to add the execution to the `package.json` file like is shown in the code
+bellow:
+
+```json
+    "generate:submission-zip": "ts-node buildtools_scripts/generate_submission_zip.ts"
+```
+
+#### X.4.1 Pipeline
+
+With the creation of the npm task, in the pipeline what is necessary to do is to call that task and archive the zip.
+
+```groovy
+stage('Generate zip') {
+    when {
+        expression { branch != "null" }
+    }
+    steps {
+        echo 'Generating zip..'
+        bat 'npm run generate:submission-zip'
+        archiveArtifacts '2023-2024-MEI-ODSOFT-T016.zip'
+    }
+}
+```
