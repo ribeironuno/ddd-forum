@@ -719,3 +719,106 @@ stage('Documentation') {
 }
 ```
 
+### X.2 TSDoc documentation
+
+TSDoc is a way of standardizing TypeScript documentation, so that all documentation-generating tools have a standard and there is uniformity between tools.
+
+TSDoc alone doesn't generate output like HTML UIs, or markdown reports, because a parser is needed. The parser will interpret the comments in TSDoc format, and will transform them to the documentation itself.
+
+There are some options, and for this case it was analyzed the [TypeDoc]("https://github.com/TypeStrong/typedoc") and, once again, the API Extractor. Both tools have the ability to parse TSDoc into documentation itself, with API Extractor being more robust in terms of functions, but bringing more complexity, for this reason and adding to the fact that TypeDoc has a more appealing UI, less complex operation and documentation, the TypeDoc tool was chosen.
+
+In order to obtain the TSDoc, as depicted in the code snippet below, it's necessary to annotate classes, methods, variables, and the like. In this particular instance, descriptions, return descriptions, and class visibility are being specified. Notably, TypeDoc will automatically link the types which is not necessary to mark the 'return as the type X', because of the nature of Typescript.
+
+```ts
+  /**
+   * Gets the aggregate ID associated with the event.
+   * In this case, it returns the ID of the post.
+   * @returns The unique entity ID of the post.
+   * @public
+   */
+  getAggregateId(): UniqueEntityID {
+    return this.post.id;
+  }
+```
+
+#### X.2.1 Task
+
+For this task it was necessary the [TypeDoc dependency](https://www.npmjs.com/package/typedoc), what is described in the code bellow.
+
+```json
+  "typedoc": "^0.16.11",
+```
+
+With the dependency installed it was necessary to create the npm task to be executed in the `package.json` file, as it showed as follows:
+
+```json
+    "docs:tsdocs": "typedoc --options typedoc.json",
+```
+
+For the execution of the task it's necessary to create the `typedoc.json` file that as the following information:
+
+```json
+{
+  "tsconfig": "tsconfig.json",
+  "out": "./tsdocs",
+  "exclude": [
+    "**/*+(index|.spec|.e2e).ts"
+  ],
+  "name": "ODSOFT - Practical Assignment",
+  "theme": "default"
+}
+```
+
+This file marks the output directity wiht `out`, excludes the test files,and the entry point files with `excludes`. The others two fields describes the title and the theme to be used.
+
+
+#### X.2.1 Pipeline
+
+In the code below, it's possible to observe the pipeline referencing the generation and publication of TSDoc, similar to what was demonstrated in the Swagger section. Both tasks run in parallel because they serve the same purpose, allowing us to enhance performance. To execute the TSDoc task, it is necessary to run the previously created task, archiving the artifacts, and then publish it. The publication action uses the [HTML Publisher](https://www.jenkins.io/doc/pipeline/steps/htmlpublisher/) that serves the purpose to make it available in the build UI.
+
+```groovy
+stage('Documentation') {
+    when {
+        expression { branch != "null" }
+    }
+    parallel {
+        stage('Generate tsdocs') {
+            steps {
+                echo 'Generating tsdocs...'
+                bat 'npm run docs:tsdocs'
+
+                echo 'Archiving tsdocs...'
+                archiveArtifacts 'tsdocs/**'
+
+                echo 'Publishing tsdocs...'
+                publishHTML(target: [allowMissing         : false,
+                                     alwaysLinkToLastBuild: true,
+                                     keepAll              : true,
+                                     reportDir            : 'tsdocs/',
+                                     reportFiles          : 'index.html',
+                                     reportName           : 'TSDoc Report'])
+            }
+        }
+        stage('Generate swagger') {
+            ...
+        }
+    }
+}
+```
+
+**Note**: It is considered a good practice to enforce documentation generation every time a push is made to the remote repository. This ensures the presence of consistently updated documentation in the repository. This is inspired and based on the [API extractor demo api report](https://api-extractor.com/pages/overview/demo_api_report/), which emphasizes that developers should commit the updated report file as part of their pull request (PR). As a result, this practice were been integrated into the push hooks, not on the push, but in every commit, as shown in the piece of code extracted from the `package.json`.
+
+```json
+. . .
+  "husky": {
+    "hooks": {
+      "pre-commit": "npm run build && && npm run docs:tsdocs && npm run docs:swagger && git add tsdocs && git add swagger_docs",
+      "pre-push": "npm run build "
+    }
+  },
+. . .
+```
+
+After some time, it became evident that understanding commits' changes was challenging due to numerous conflicts arising in the output files of tsdocs. Moreover, the frequent publication of documentation with every successful build seemed unjustifiable. To address this, a mechanism to detect changes in documentation could be implemented. Consequently, documentation regeneration would occur only during a push request, enhancing efficiency before committing changes to the repository.
+
+> Note: This strategy was not implemented and the ts-doc and swagger files could have outdated versions.
