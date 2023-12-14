@@ -12,15 +12,19 @@
  <a href="#contributors"><img src="https://img.shields.io/badge/all_contributors-2-orange.svg?style=flat-square"></a>
 </p>
 
-> A [SOLID](https://khalilstemmler.com/articles/solid-principles/solid-typescript/) hackernews-inspired forum site built with TypeScript using the [clean architecture](https://khalilstemmler.com/articles/software-design-architecture/organizing-app-logic/) and [DDD best practices](https://khalilstemmler.com/articles/domain-driven-design-intro/).
+> A [SOLID](https://khalilstemmler.com/articles/solid-principles/solid-typescript/) hackernews-inspired forum site built
+> with TypeScript using
+> the [clean architecture](https://khalilstemmler.com/articles/software-design-architecture/organizing-app-logic/)
+> and [DDD best practices](https://khalilstemmler.com/articles/domain-driven-design-intro/).
 
 ![DDDForum](https://user-images.githubusercontent.com/6892666/67032446-9931db00-f0e1-11e9-894d-7bccd240c851.png)
 
-## About 
+## About
 
-DDDForum.com is the application that we build in [solidbook.io - The Software Design and Architecture Handbook](https://solidbook.io). 
+DDDForum.com is the application that we build
+in [solidbook.io - The Software Design and Architecture Handbook](https://solidbook.io).
 
-## Team's Project Technical Documentation  
+## Team's Project Technical Documentation
 
 You may find a template for the project technical documentation in [docs/readme.md](docs/readme.md)
 You should follow this examples as a template for your own work.
@@ -31,11 +35,10 @@ You should follow this examples as a template for your own work.
 
 [Readme file from dyarleniber](README-dyarleniber.md)
 
-
 ## Running the project
 
 1. Install and start [Docker](https://docs.docker.com/compose/gettingstarted/) if you haven't already.
-2. Copy the `.env` template file. Feel free to change passwords and app secrets. 
+2. Copy the `.env` template file. Feel free to change passwords and app secrets.
 
 ```bash
 cp .env.template .env
@@ -56,74 +59,78 @@ npm run start:both
 
 You can visit the app by going to `http://localhost:3000`.
 
-### Demo 
+### Demo
 
 [You can visit the site here](https://dddforum.com).
 
-> `Note`: It's currently deployed on free tier Heroku, which has some undesirable side-effects like shutting off the server during periods of inactivity. So if it's down for you, refresh a couple of times. Thinking about migrating this to a serverless architecture later on.
+> `Note`: It's currently deployed on free tier Heroku, which has some undesirable side-effects like shutting off the
+> server during periods of inactivity. So if it's down for you, refresh a couple of times. Thinking about migrating this
+> to a serverless architecture later on.
 
 ## Technical Notes (ISEP)
 
 ### Tool Dependencies - Very Important!
 
-  This project requires the following tools to be present in your system.
+This project requires the following tools to be present in your system.
 
-  **Use node version 12.22.12**
+**Use node version 12.22.12**
 
-  The use of this node version is mandatory
-  You an use **nvm** to manage several node version in your system (see https://github.com/nvm-sh/nvm)
+The use of this node version is mandatory
+You an use **nvm** to manage several node version in your system (see https://github.com/nvm-sh/nvm)
 
-  **Python**
-  You may have to install **python v2.7** in your system (see https://www.python.org/)
+**Python**
+You may have to install **python v2.7** in your system (see https://www.python.org/)
+
 ### Using the API
 
 Examples of using the API (without authentication, using postman)
 
-  - Get popular posts:
+- Get popular posts:
   GET http://localhost:5001/api/v1/posts/popular
 
-  - Get new posts:
+- Get new posts:
   GET http://localhost:5001/api/v1/posts/recent
 
-  - Get post by slug:
+- Get post by slug:
   GET http://localhost:5001/api/v1/posts/?slug=9526372-gosto-muito-de-dd
 
-  - Get comments by slug:
+- Get comments by slug:
   GET http://localhost:5001/api/v1/comments/?slug=9526372-gosto-muito-de-dd
 
-  - Login
+- Login
   POST http://localhost:5001/api/v1/users/login
   body:
   {
-    "username": "user",
-    "password": "password"
+  "username": "user",
+  "password": "password"
   }
   return:
   {
-    "accessToken": "...",
-    "refreshToken": "..."
+  "accessToken": "...",
+  "refreshToken": "..."
   }
-  You can then use the "accessToken" for actions that require authentication, by passing the value of the accessToken in a header named "Authentication". For example:
-  - Get Me
+  You can then use the "accessToken" for actions that require authentication, by passing the value of the accessToken in
+  a header named "Authentication". For example:
+- Get Me
   GET http://localhost:5001/api/v1/users/me
-    Headers[
-      ...
-      Authorization: accessToken
-    ]
+  Headers[
+  ...
+  Authorization: accessToken
+  ]
   Response:
   {
-    "user": {
-        "username": "atb",
-        "isEmailVerified": false,
-        "isAdminUser": false,
-        "isDeleted": false
-    }
+  "user": {
+  "username": "atb",
+  "isEmailVerified": false,
+  "isAdminUser": false,
+  "isDeleted": false
+  }
   }
 
 ### How to Admin da database
-  
-  - open browser use localhost:8080
-  - use:
+
+- open browser use localhost:8080
+- use:
     - system: MySQL
     - server: mysql
     - username: tonysoprano
@@ -132,64 +139,77 @@ Examples of using the API (without authentication, using postman)
 
 ### How to Run Tests
 
-  To run tests type: npm run test
+To run tests type: npm run test
 
-  Existing unit tests:
-  - src/shared/core/Guard.spec.ts
-  - src/modules/forum/domain/postSlug.spec.ts
-  - src/modules/forum/domain/services/postService.spec.ts
+Existing unit tests:
 
-  The existing tests verify some services in the domain layer. The domain layer has no dependency on the other layers, so there is no need for mocking. The tests can be executed without any dependencies (e.g., database, etc.)
+- src/shared/core/Guard.spec.ts
+- src/modules/forum/domain/postSlug.spec.ts
+- src/modules/forum/domain/services/postService.spec.ts
+
+The existing tests verify some services in the domain layer. The domain layer has no dependency on the other layers, so
+there is no need for mocking. The tests can be executed without any dependencies (e.g., database, etc.)
 
 ### How to Debug
 
-  - start the services with *docker-compose up*
-  - To debug the backend in VSCode go to the tab "Run and Debug", select "Debug TypeScript in Node.js" from the dropdown list and click the play button (this will execute the configuration with the same nsame that is located in the launch.json file (*.vscode/launch.json*))
-  - start the front-end with *npm run  start:public*
-  - open in browser: *localhost:3000*
- 
+- start the services with *docker-compose up*
+- To debug the backend in VSCode go to the tab "Run and Debug", select "Debug TypeScript in Node.js" from the dropdown
+  list and click the play button (this will execute the configuration with the same nsame that is located in the
+  launch.json file (*.vscode/launch.json*))
+- start the front-end with *npm run start:public*
+- open in browser: *localhost:3000*
+
 ### API Tests
 
-  These tests are not part of the base project. They were added by the team to test the API. The tests are in the folder *src/api_test*.
+These tests are not part of the base project. They were added by the team to test the API. The tests are in the folder
+*src/api_test*.
 
-  The tests are based on the project https://github.com/jmfiola/jest-api-test-typescript-example. **The tests are executed against the running docker containers as well as the backend**. These must be running. It is not necessary to execute the frontend to run these tests. The tests are executed in sequence, so they are not independent. The tests are executed in the order they are defined in the file (this is why we need to use the *--runInBand* jest option).
+The tests are based on the project https://github.com/jmfiola/jest-api-test-typescript-example. **The tests are executed
+against the running docker containers as well as the backend**. These must be running. It is not necessary to execute
+the frontend to run these tests. The tests are executed in sequence, so they are not independent. The tests are executed
+in the order they are defined in the file (this is why we need to use the *--runInBand* jest option).
 
-  Before running API tests, you must "clear" all the existing data and run the containers and the backend. This will ensure that the system is always at the same state when the tests area executed (i.e., an empty database). The command that runs the API tests is *npm run test:api* and it already does all the necessary steps (see the command in package.json).
+Before running API tests, you must "clear" all the existing data and run the containers and the backend. This will
+ensure that the system is always at the same state when the tests area executed (i.e., an empty database). The command
+that runs the API tests is *npm run test:api* and it already does all the necessary steps (see the command in
+package.json).
 
-  **0. Add Test Report Support**
+**0. Add Test Report Support**
 
-  npm install jest-html-reporter@3.0.0 --save-dev
+npm install jest-html-reporter@3.0.0 --save-dev
 
-  **1. Before Running Tests**
+**1. Before Running Tests**
 
-  Start the containers:
+Start the containers:
 
     docker-compose up
 
-  Create the database:
+Create the database:
 
     npm run db:create:dev
     npm run migrate:dev 
 
-  And also run the backend:
+And also run the backend:
 
     npm run start:dev
 
-  **2. Running Tests**
+**2. Running Tests**
 
-  **a)** To run only API tests (this will delete the database and recreate it, before running the tests; no need for step 3):
+**a)** To run only API tests (this will delete the database and recreate it, before running the tests; no need for step
+3):
 
     npm run test:api
 
-  A report will be generated in report.html. Coverage report will be generated in coverage/index.html. *Note that coverage report only covers code of the tests, it does not cover code of teh backend executed because we called the API.*
+A report will be generated in report.html. Coverage report will be generated in coverage/index.html. *Note that coverage
+report only covers code of the tests, it does not cover code of teh backend executed because we called the API.*
 
-  **b)** To run only unit tests:
+**b)** To run only unit tests:
 
     npm run test -- --testPathIgnorePatterns=api
 
-  **3. After Running Tests**
+**3. After Running Tests**
 
-  Stop the backend by hitting Ctrl+C in the terminal where the backend is running.
+Stop the backend by hitting Ctrl+C in the terminal where the backend is running.
 
 ---
 
@@ -205,9 +225,13 @@ Examples of using the API (without authentication, using postman)
 
 ### X.1 Code quality
 
-Code quality is a crucial aspect of software development that directly impacts the reliability, maintainability, and overall success of a project. It refers to the degree to which a codebase adheres to best practices, standards, and is free from defects or errors.
+Code quality is a crucial aspect of software development that directly impacts the reliability, maintainability, and
+overall success of a project. It refers to the degree to which a codebase adheres to best practices, standards, and is
+free from defects or errors.
 
-To ensure and maintain code quality, we established and enforced code quality thresholds. These thresholds are predefined criteria or standards that code must meet to be considered acceptable. Setting and enforcing these thresholds helped maintain a healthy codebase by catching issues early.
+To ensure and maintain code quality, we established and enforced code quality thresholds. These thresholds are
+predefined criteria or standards that code must meet to be considered acceptable. Setting and enforcing these thresholds
+helped maintain a healthy codebase by catching issues early.
 
 To complete this process, the chosen tool was **ESLint**.
 The following dependencies were included in ```package.json```.
@@ -220,14 +244,16 @@ The following dependencies were included in ```package.json```.
 "eslint-plugin-react": "^7.33.2"
 ```
 
-**ESLint** is a static code analysis tool that helps identify and fix problems in JavaScript and TypeScript code. It provides configurable rules to enforce coding standards.
+**ESLint** is a static code analysis tool that helps identify and fix problems in JavaScript and TypeScript code. It
+provides configurable rules to enforce coding standards.
 
-Its integration into our development workflow helped create a proactive approach to code quality, aligning with best practices.
-
+Its integration into our development workflow helped create a proactive approach to code quality, aligning with best
+practices.
 
 #### X.1.1 Code quality rules
 
-The following code is located in file ```.eslintrc.json``` inside root directory. This file is responsible for defining the set of rules needed for the code to be healthy.
+The following code is located in file ```.eslintrc.json``` inside root directory. This file is responsible for defining
+the set of rules needed for the code to be healthy.
 
 ```json
 {
@@ -272,17 +298,23 @@ The following code is located in file ```.eslintrc.json``` inside root directory
 
 #### X.1.1.1 capitalized-comments
 
-Comments are useful for leaving information for future developers. In order for that information to be useful and not distracting, it is sometimes desirable for comments to follow a particular style. Many developers would agree that a consistent style can improve a project’s maintainability.
+Comments are useful for leaving information for future developers. In order for that information to be useful and not
+distracting, it is sometimes desirable for comments to follow a particular style. Many developers would agree that a
+consistent style can improve a project’s maintainability.
 
-This rule aims to enforce a consistent style of comments across the codebase, specifically by requiring a capitalized letter as the first word character in a comment. This rule will not issue warnings when non-cased letters are used.
+This rule aims to enforce a consistent style of comments across the codebase, specifically by requiring a capitalized
+letter as the first word character in a comment. This rule will not issue warnings when non-cased letters are used.
 
 This rule is set to require a non-lowercase letter at the beginning of comments.
 
-**ignoreConsecutiveComments:** the rule will not report on a comment which violates the rule, as long as the comment immediately follows another comment.
+**ignoreConsecutiveComments:** the rule will not report on a comment which violates the rule, as long as the comment
+immediately follows another comment.
 
 #### X.1.1.2 eqeqeq
 
-It is considered good practice to use the type-safe equality operators === and !== instead of their regular counterparts == and !=. The reason for this is that == and != do type coercion which follows the rather obscure Abstract Equality Comparison Algorithm.
+It is considered good practice to use the type-safe equality operators === and !== instead of their regular
+counterparts == and !=. The reason for this is that == and != do type coercion which follows the rather obscure Abstract
+Equality Comparison Algorithm.
 
 If one of those occurs in an innocent-looking statement such as a == b the actual problem is very difficult to spot.
 
@@ -296,7 +328,8 @@ This rule is aimed at eliminating the type-unsafe equality operators.
 
 #### X.1.1.3. max-classes-per-file
 
-Files containing multiple classes can often result in a less navigable and poorly structured codebase. Best practice is to keep each file limited to a single responsibility.
+Files containing multiple classes can often result in a less navigable and poorly structured codebase. Best practice is
+to keep each file limited to a single responsibility.
 
 This rule enforces that each file may contain only a particular number of classes and no more.
 
@@ -310,33 +343,45 @@ This rule enforces that a return statement is present in property getters.
 
 Enforce "for" loop update clause moving the counter in the right direction
 
-A for loop with a stop condition that can never be reached, such as one with a counter that moves in the wrong direction, will run infinitely. While there are occasions when an infinite loop is intended, the convention is to construct such loops as while loops. More typically, an infinite for loop is a bug.
+A for loop with a stop condition that can never be reached, such as one with a counter that moves in the wrong
+direction, will run infinitely. While there are occasions when an infinite loop is intended, the convention is to
+construct such loops as while loops. More typically, an infinite for loop is a bug.
 
-This rule forbids for loops where the counter variable changes in such a way that the stop condition will never be met. For example, if the counter variable is increasing (i.e. i++) and the stop condition tests that the counter is greater than zero (i >= 0) then the loop will never exit.
+This rule forbids for loops where the counter variable changes in such a way that the stop condition will never be met.
+For example, if the counter variable is increasing (i.e. i++) and the stop condition tests that the counter is greater
+than zero (i >= 0) then the loop will never exit.
 
 #### X.1.1.6. no-duplicate-imports
 
-Using a single import statement per module will make the code clearer because we can see everything being imported from that module on one line.
+Using a single import statement per module will make the code clearer because we can see everything being imported from
+that module on one line.
 
 This rule requires that all imports from a single module that can be merged exist in a single import statement.
 
 #### X.1.1.7. no-self-compare
 
-Comparing a variable against itself is usually an error, either a typo or refactoring error. It is confusing and may potentially introduce a runtime error.
+Comparing a variable against itself is usually an error, either a typo or refactoring error. It is confusing and may
+potentially introduce a runtime error.
 
-The only time you would compare a variable against itself is when you are testing for NaN. However, it is far more appropriate to use typeof x === 'number' && isNaN(x) or the Number.isNaN function for that use case rather than leaving the reader of the code to determine the intent of self comparison.
+The only time you would compare a variable against itself is when you are testing for NaN. However, it is far more
+appropriate to use typeof x === 'number' && isNaN(x) or the Number.isNaN function for that use case rather than leaving
+the reader of the code to determine the intent of self comparison.
 
-This error is raised to highlight a potentially confusing and potentially pointless piece of code. There are almost no situations in which we would need to compare something to itself.
+This error is raised to highlight a potentially confusing and potentially pointless piece of code. There are almost no
+situations in which we would need to compare something to itself.
 
 #### X.1.1.8. no-empty
 
-Empty block statements, while not technically errors, usually occur due to refactoring that wasn’t completed. They can cause confusion when reading code.
+Empty block statements, while not technically errors, usually occur due to refactoring that wasn’t completed. They can
+cause confusion when reading code.
 
-This rule disallows empty block statements. This rule ignores block statements which contain a comment (for example, in an empty catch or finally block of a try statement to indicate that execution should continue regardless of errors).
+This rule disallows empty block statements. This rule ignores block statements which contain a comment (for example, in
+an empty catch or finally block of a try statement to indicate that execution should continue regardless of errors).
 
 ### X.1.2 Applying ESLint tool
 
-To use the ESLint tool, we created a script inside ```package.json``` called ```check:code```. This script is resposible for generate an HTML report inside the directory ```./code_quality_artifacts```.
+To use the ESLint tool, we created a script inside ```package.json``` called ```check:code```. This script is resposible
+for generate an HTML report inside the directory ```./code_quality_artifacts```.
 
 ```json
 "check:code": "eslint dist -f node_modules/eslint-detailed-reporter/lib/detailed.js -o code_quality_artifacts/eslint_report.html"
@@ -344,11 +389,12 @@ To use the ESLint tool, we created a script inside ```package.json``` called ```
 
 ### X.1.3 Code quality stage addition to pipeline
 
-Now, to check the code quality in the pipeline, we just added the script created before inside ```stage('Code Quality Analysis')```
+Now, to check the code quality in the pipeline, we just added the script created before
+inside ```stage('Code Quality Analysis')```
 
 * If the code matches the rules defined, means that it's healthy so the pipeline proceeds and the report is published.
-* If the code is not healthy, the pipeline fails and the report is also published, so the developer can see why it failed and solve the problems.
-
+* If the code is not healthy, the pipeline fails and the report is also published, so the developer can see why it
+  failed and solve the problems.
 
 ```pipeline
 stage('Code Quality Analysis') {
@@ -371,3 +417,305 @@ stage('Code Quality Analysis') {
     }
 }
 ```
+
+## X Documentation and Database
+
+> Nuno Ribeiro (1230201) was the student responsible for this specific concern.
+
+### X.1 Swagger documentation
+
+API documentation is essential to ensure that anyone utilizing the API has access to fundamental information. This
+empowers frontend teams, and others backend teams to operate independently of the API development team. In this case is
+essential to produce it on the process of CI/CD to guarantee that the project walks together with updated documentation
+in the workspace of pipeline and in the artifacts.
+
+#### X.1.1 Tool chosen
+
+After reviewing different tools, the final decision came down to choosing between [Swagger](https://swagger.io/)
+and [API Extractor](https://api-extractor.com/).
+
+Swagger was chosen over API Extractor, because has a larger and more popular community, making it more widely adopted
+compared to the smaller and niche following of API Extractor. The user interface of Swagger is also more recognized and
+familiar among developers, providing ease of understanding. In contrast, API Extractor tends to focus on a more
+descriptive and textual presentation using markdown, which might not be as intuitive for some.
+
+Another practical aspect favoring Swagger is its use of the [OpenAPI specification](https://swagger.io/specification/).
+This allows the generation of a JSON file that can be easily used in various tools for visualizing the API documentation
+and automating create requests in order to test this endpoints. This interoperability with different tools adds to the
+convenience and practicality of using Swagger.
+
+Exists more options, for instance, [Stoplight](https://stoplight.io/demo), that take a generic web approach to API
+documentation. They enable the import of an OpenAPI specification or the creation of one through an editor, and with
+that create a UI that makes it possible to visualize the API documentation and allow the execution of requests. However,
+it's important to note that they are focused on the visualization, so exists an absence of SDKs for code generation, so
+doesn't fit in this case.
+
+#### X.1.2 Introduction
+
+The goal is to generate comprehensive documentation for both schemas and endpoints using the standard OpenAPI
+specification. On the models, we provide detailed information about the schemas, adhering to OpenAPI standards. On the
+other hand, in the endpoints, we incorporate comment specifications to the REST request.
+
+> For the swagger purpose it was documented the schemas and the endpoints related to the User aggregate and of the new
+> functionalities developed.
+
+#### X.1.3 Dependencies
+
+In order to fulfill the task, the following dependencies have been added to the project.
+
+```json
+    "swagger-jsdoc": "^6.2.8",
+"swagger-ui-express": "^5.0.0",
+```
+
+This two dependencies work together, given that the [swagger-jsdoc](https://www.npmjs.com/package/swagger-jsdoc) is used
+to generate a JSON file representing the OpenAPI specification by converting the comments code in the existing code,
+creating the definitions of endpoints and schemas. In the other hand,
+the [swagger-ui-express](https://www.npmjs.com/package/swagger-ui-express) leverages this JSON file to generate and
+expose the UI.
+
+#### X.1.4 Swagger object
+
+It's fundamental to write a [Swagger object](https://swagger.io/specification/v2/#swagger-object) that will describe the
+definition of the documentation where has the name of `swagger-config.json`, and the important aspects of the document
+are described in the following:
+
+- **Info**: This section encapsulates essential details such as the application title and version for informational
+  purposes.
+
+- **Security**: Given that the application relies on JWT for security, is necessary to create a schema
+  of [bearerAuth](https://swagger.io/docs/specification/authentication/bearer-authentication/?sbsearch=bearerAuth), to
+  permit the action of adding a JWT token on the requests, giving that the app uses this type of authentication.
+
+- **Schemas**: Describes the DTOs used in the various transactions.
+
+- **Servers**: It is also important to describe the servers where the API refers to be doing the requests. In this case
+  it will be the production server, since the other environment, like integration test environment, is not justifiable
+  to mention in here.
+
+> Note: Exists a field called **Apis**, which is a variable that holds a significant importance as it describes the
+> paths to search for the OpenAPI comments specifications in the project. However, it's not a standard value in the
+> configuration file. Therefore, it's essential to include it separately in both the npm task and the API logic, as it
+> will be possible to see.
+
+The code snippet bellow represents the configuration field
+described before.
+
+```json
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "ODSOFT - DDD Forum",
+    "version": "1.0.0",
+    "description": "This is the API documentation"
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      ...
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}
+```
+
+#### X.1.5 OpenAPI comments specification
+
+In the provided code snippet, it's possible to observe a detailed specification for a Data Transfer Object (DTO). This
+specification outlines the schema of the DTO, highlighting the variables of the model along with their corresponding
+descriptions. Notably, Swagger has the supports of the primitive based on JSON-Schema Draft 4, as supported in
+the [swagger documentation]("https://swagger.io/specification/v2/?sbsearch=Types"). It's possible to associate complex
+objects by referencing the schema's identifier. For instance, if a schema requires the use of the UserDTO, it's
+necessary to reference it using $ref: '#/components/schemas/UserDTO', as it will be possible to see in the endpoints
+descriptions.
+
+```ts
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     UserDTO:
+ *       type: object
+ *       required:
+ *         - username
+ *       properties:
+ *         username:
+ *           type: string
+ *           description: The username of the user.
+ *         isEmailVerified:
+ *           type: boolean
+ *           description: Indicates whether the user's email is verified.
+ *         isAdminUser:
+ *           type: boolean
+ *           description: Indicates the user is an admin user.
+ *         isDeleted:
+ *           type: boolean
+ *           description: Indicates the user is deleted.
+ */
+export interface UserDTO {
+    username: string;
+    isEmailVerified?: boolean;
+    isAdminUser?: boolean;
+    isDeleted?: boolean;
+}
+```
+
+For endpoints, we can describe tags, which are responsible for grouping related operations within a specific scope.
+Analyzing the code snippet, it's possible to verify that the summary and description are used to give more detailed
+information. The requestBody section specifies the expected data format, referencing the UserCreateDTO. The responses
+section details potential outcomes, providing descriptions and referring to abstracted schemas such as
+BasicMessageResponse. The approach of having a standard error message response is supported on the rationale that all
+error responses share a common structure object with a 'message' string parameter. To avoid redundancy, this structure
+is abstracted into a single schema called BasicMessageResponse.
+
+```ts
+/**
+ * @openapi
+ * /api/v1/users:
+ *   post:
+ *     tags:
+ *       - Users
+ *     summary: Register a new user
+ *     description: Endpoint to register a new user.
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UserCreateDTO'
+ *     responses:
+ *       200:
+ *         description: Successful response.
+ *       409:
+ *         description: Conflict
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/BasicMessageResponse'
+ *       500:
+ *         description: Internal Server Error.
+ *         content:
+ *            application/json:
+ *              schema:
+ *                $ref: '#/components/schemas/BasicMessageResponse'
+ */
+userRouter.post('/',
+    (req, res) => createUserController.execute(req, res)
+);
+```
+
+#### X.1.6 Practical rational of generation of swagger docs
+
+**Generation of output file**
+
+The objective is to expose the Swagger docs through the existing API, so that clients can access the docs, it will be
+exposed on `"http(s)://.../swagger-docs"`. Also, it will be generated the OpenAPI specification output to a JSON file
+for archiving purposes, so this can be "converted", in the future, to a documentation UI using, for example, some tools
+similar to [Stoplight](https://stoplight.io/demo), as it was cited before.
+
+In both situations is necessary the use of the swagger configuration file, and for that reason it was created a literal
+JSON file called `swagger_config.json`, as it was shown before, that serves both purposes and avoid redundancy, because
+in another way we would need to use a object inside the app and another, like it was done in the first place, but after
+a refactor now it's more maintainable having a single point of change.
+
+However, exists a minor difference between both, because we need to say the servers where the swagger must do the
+request. When exposing in the app we can simple say that the server it will be the same as is hosted, like is being
+done, but on the JSON is necessary to explicit set the array `server []` in the output JSON.
+
+The tasks that generates the swagger JSON output was created on the `package.json`, and are describes bellow:
+
+```json
+    "docs:swagger": "npx swagger-jsdoc -d swagger_config.json ./src/**/**.ts ./src/modules/users/infra/http/routes/index.ts -o ./swagger_output.json && node add_servers_to_swagger.mjs",
+```
+
+Where uses the `npx swagger-jsdoc` to generate the output files taking in consideration the swagger configuration
+mention before, after that, the files to be searched and what is the output file with the tag -o. After that, it's
+executed the `add_servers_to_swagger.ts` script that will read the generated file, add the servers parameter, write to a
+new folder called `swagger_docs`, and deletes the older one, in order to resolve the problem cited before of not having
+the server specified.
+
+Bellow is part of the script `add_servers_to_swagger.ts`.
+
+```ts
+//Read the swagger output
+fs.readFile(jsonReadFilePath, 'utf8', (err, data) => {
+    if (err) {
+        console.error(`Error in adding the server to swagger output json ${jsonReadFilePath}: ${err}`);
+        return;
+    }
+
+    try {
+        //Parse and updates the json file
+        const jsonData = JSON.parse(data);
+        const servers = {
+            url: process.env.DDD_SWAGGER_SERVER_PROD_URL,
+            description: process.env.DDD_SWAGGER_SERVER_PROD_DESCRIPTION,
+        };
+        jsonData.servers = [servers];
+        const updatedJsonData = JSON.stringify(jsonData, null, 2);
+    ...
+    }
+```
+
+**Exposition through endpoint**
+
+On the other hand, to expose the documentation live, is necessary to read the swagger configuration file, adds the
+folder to be search for OpenAPI specifications, and to expose a endpoint.
+
+```ts
+//Read from the json file
+const swaggerOptions = JSON.parse(readFileSync('./swagger_config.json', 'utf-8'));
+
+//Adds the file sources to be searched
+const swaggerOptionsFinal: swaggerJson.Options = {
+    definition: swaggerOptions,
+    apis: [
+        './src/**/**.ts',
+        './src/modules/users/infra/http/routes/index.ts',
+    ]
+}
+
+v1Router.use('/swagger-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
+```
+
+#### X.1.7 Pipeline
+
+The Swagger task is set to run following the successful execution of code quality analysis, unit tests, and integration
+tests. This decision is based on the rationale that we aim to document only fully functional and operational versions.
+Concurrently, it will run alongside the TSDocs task, both positioned at the same level, allowing for potential time
+optimization. The resulting artifacts are archived and published on Jenkins for future API UI exposure.
+
+In the code bellow is possible to see the stage, where it calls the script located on the package.json and after that
+archives the output. This stage runs in parallel with the TSDoc generation.
+
+```groovy
+stage('Documentation') {
+    when {
+        expression { branch != "null" }
+    }
+    parallel {
+        stage('Generate tsdocs') {
+            ...
+        }
+        stage('Generate swagger') {
+            steps {
+                echo 'Generating swagger...'
+                bat 'npm run docs:swagger'
+
+                echo 'Archiving swagger...'
+                archiveArtifacts 'swagger_docs/**'
+            }
+        }
+    }
+}
+```
+
