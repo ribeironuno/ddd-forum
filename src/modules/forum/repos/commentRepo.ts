@@ -5,6 +5,7 @@ import { CommentId } from "../domain/commentId";
 import { MemberId } from "../domain/memberId";
 
 export interface ICommentRepo {
+  getCommentsByMemberId (memberId: MemberId): Promise<CommentDetails[]>;
   exists (commentId: string): Promise<boolean>;
   getCommentDetailsByPostSlug (slug: string, memberId?: MemberId, offset?: number): Promise<CommentDetails[]>;
   getCommentDetailsByCommentId (commentId: string, memberId?: MemberId): Promise<CommentDetails>;

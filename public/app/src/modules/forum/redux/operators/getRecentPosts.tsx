@@ -1,5 +1,3 @@
-
-
 import * as actionCreators from '../actionCreators'
 import { postService } from '../../services';
 import { Post } from '../../models/Post';

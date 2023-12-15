@@ -26,6 +26,12 @@ export default function users (state: UsersState = states,
         ...state,
         ...ReduxUtils.reportEventStatus("isFetchingUser", false)
       };
+
+    case actions.GETTING_MEMBER_SUCCESS:
+      return {
+        ...state,
+        actualMember: action.member,
+      };
     
     case actions.LOGGING_IN:
       return {
@@ -37,6 +43,7 @@ export default function users (state: UsersState = states,
       return {
         ...state,
         ...ReduxUtils.reportEventStatus('isLoggingIn', true),
+        user: action.user,
         isAuthenticated: true
       }
     case actions.LOGGING_IN_FAILURE:

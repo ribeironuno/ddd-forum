@@ -2,8 +2,11 @@
 import { Post } from "../domain/post";
 import { PostId } from "../domain/postId";
 import { PostDetails } from "../domain/postDetails";
+import {MemberId} from "../domain/memberId";
+import {CommentDetails} from "../domain/commentDetails";
 
 export interface IPostRepo {
+  getNumberOfPostsByMemberId (memberId: MemberId): Promise<number>;
   getPostDetailsBySlug (slug: string): Promise<PostDetails>;
   getPostBySlug (slug: string): Promise<Post>;
   getRecentPosts (offset?: number): Promise<PostDetails[]>;

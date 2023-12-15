@@ -1,6 +1,7 @@
 
 import { Post } from "../models/Post";
 import { Comment } from "../models/Comment";
+import {ActualMember} from "../../users/models/actualMember";
 
 export interface ForumState {
   isSubmittingPost: boolean;
@@ -52,6 +53,7 @@ export interface ForumState {
   isDownvotingPostFailure: boolean;
 
   recentPosts: Post[];
+
   popularPosts: Post[];
 
   post: Post | {};
@@ -115,6 +117,7 @@ const initialForumState: ForumState = {
   comments: [],
 
   recentPosts: [],
+
   popularPosts: [],
 
   post: {},

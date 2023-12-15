@@ -10,6 +10,14 @@ import { IPostVotesRepo } from "../postVotesRepo";
 import { PostVotes } from "../../domain/postVotes";
 import { MemberId } from "../../domain/memberId";
 import { Comments } from "../../domain/comments";
+import models from "../../../../shared/infra/database/sequelize/models";
+import {commentRepo, postVotesRepo} from "../index";
+import {Error, Promise} from "sequelize";
+import post from "../../../../shared/infra/database/sequelize/models/Post";
+import {result} from "lodash";
+import {exists} from "fs";
+import {CommentDetails} from "../../domain/commentDetails";
+import {CommentDetailsMap} from "../../mappers/commentDetailsMap";
 
 export class PostRepo implements IPostRepo {
 
@@ -47,6 +55,14 @@ export class PostRepo implements IPostRepo {
       limit: 15,
       offset: 0
     }
+  }
+
+  async getNumberOfPostsByMemberId (memberId?: MemberId): Promise<PostDetails[]> {
+    const result = await this.models.sequelize.query(
+        `SELECT COUNT(*) FROM post WHERE member_id = "${memberId.id.toString()}";`
+    );
+    const count = result[0][0]['COUNT(*)'];
+    return count;
   }
 
   public async getPostByPostId (postId: PostId | string): Promise<Post> {

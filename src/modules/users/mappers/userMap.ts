@@ -13,7 +13,11 @@ export class UserMap implements Mapper<User> {
       username: user.username.value,
       isEmailVerified: user.isEmailVerified,
       isAdminUser: user.isAdminUser,
-      isDeleted: user.isDeleted
+      isDeleted: user.isDeleted,
+      numberOfComments: user.numberOfComments,
+      numberOfPosts: user.numberOfPosts,
+      email: user.email.value,
+      userWithMostPosts: user.userWithMostPosts
     }
   }
 

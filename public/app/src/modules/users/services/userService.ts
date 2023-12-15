@@ -1,17 +1,18 @@
-
-import { BaseAPI } from "../../../shared/infra/services/BaseAPI";
-import { right, left } from "../../../shared/core/Either";
-import { Result } from "../../../shared/core/Result";
-import { APIResponse } from "../../../shared/infra/services/APIResponse";
-import { LoginDTO } from "../dtos/loginDTO";
-import { User } from "../models/user";
-import { IAuthService } from "./authService";
+import {BaseAPI} from "../../../shared/infra/services/BaseAPI";
+import {left, right} from "../../../shared/core/Either";
+import {Result} from "../../../shared/core/Result";
+import {APIResponse} from "../../../shared/infra/services/APIResponse";
+import {LoginDTO} from "../dtos/loginDTO";
+import {User} from "../models/user";
+import {IAuthService} from "./authService";
+import {ActualMember} from "../models/actualMember";
 
 export interface IUsersService {
   getCurrentUserProfile (): Promise<User>;
   createUser (email: string, username: string, password: string): Promise<APIResponse<void>>;
   login (username: string, password: string): Promise<APIResponse<LoginDTO>>;
   logout (): Promise<APIResponse<void>>;
+  getActualMember(username:string): Promise<ActualMember>;
 }
 
 export class UsersService extends BaseAPI implements IUsersService {
@@ -58,6 +59,24 @@ export class UsersService extends BaseAPI implements IUsersService {
       return right(Result.ok<void>());
     } catch (err) {
       return left(err.response ? err.response.data.message : "Connection failed")
+    }
+  }
+
+  async getActualMember (username: string): Promise<ActualMember> {
+
+    try {
+      const response = await this.get(`/members/${username}`, null, {
+        authorization: this.authService.getToken('access-token')
+      });
+      return {
+        reputation: response.data.member.reputation,
+        username: response.data.member.user.username,
+        numberOfPosts: response.data.member.user.numberOfPosts,
+        numberOfComments: response.data.member.user.numberOfComments,
+        email: response.data.member.user.email
+      } as ActualMember
+    } catch (err) {
+      return err
     }
   }
 }

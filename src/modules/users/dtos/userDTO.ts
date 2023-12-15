@@ -1,3 +1,5 @@
+import {MostPostsUser} from "../domain/mostPostsUser";
+
 /**
  * @openapi
  * components:
@@ -25,4 +27,8 @@ export interface UserDTO {
   isEmailVerified?: boolean;
   isAdminUser?: boolean;
   isDeleted?: boolean;
+  numberOfComments?: number;
+  numberOfPosts?: number;
+  email?: string;
+  userWithMostPosts?: MostPostsUser
 }

@@ -170,6 +170,9 @@ class CommentPage extends React.Component<CommentPageProps, CommentState> {
             isLoggedIn={this.props.users.isAuthenticated}
             username={this.props.users.isAuthenticated ? (this.props.users.user as User).username : ''}
             onLogout={() => this.props.logout()}
+            onProfile={() => {
+              window.location.href = "/profile"
+            }}
           />
         </div>
         <br/>

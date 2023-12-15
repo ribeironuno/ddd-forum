@@ -6,12 +6,13 @@ interface ProfileButtonProps {
   isLoggedIn: boolean;
   username: string
   onLogout: () => void;
+  onProfile: () => void;
 }
 
 const ProfileButton: React.FC<ProfileButtonProps> = (props) => {
   return props.isLoggedIn ? (
     <Button 
-      text={<span>{`${props.username} / `}{<u onClick={props.onLogout}>logout</u>}</span>}
+      text={<span>{<u onClick={props.onProfile}>{props.username}</u>} / {<u onClick={props.onLogout}>logout</u>}</span>}
       onClick={() => {}}
     />
   ) : (

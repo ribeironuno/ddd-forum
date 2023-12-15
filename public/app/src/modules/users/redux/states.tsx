@@ -1,8 +1,12 @@
 
 import { User } from "../models/user";
+import {MostPostsUser} from "../models/mostPostsUser";
+import {ActualMember} from "../models/actualMember";
 
 export interface UsersState {
   user: User | {};
+  userWithMostPosts: MostPostsUser | {};
+  actualMember: ActualMember | {},
   isAuthenticated: boolean;
   isFetchingUser: boolean;
   isFetchingUserSuccess: boolean;
@@ -25,6 +29,8 @@ export interface UsersState {
 
 const initialUserState: UsersState = {
   user: {},
+  userWithMostPosts: {},
+  actualMember: {},
   isAuthenticated: false,
   isFetchingUser: false,
   isFetchingUserSuccess: false,

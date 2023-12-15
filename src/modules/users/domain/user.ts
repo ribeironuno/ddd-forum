@@ -11,6 +11,7 @@ import { UniqueEntityID } from "../../../shared/domain/UniqueEntityID";
 import { Result } from "../../../shared/core/Result";
 import { Guard } from "../../../shared/core/Guard";
 import { AggregateRoot } from "../../../shared/domain/AggregateRoot";
+import {MostPostsUser} from "./mostPostsUser";
 
 interface UserProps {
   email: UserEmail;
@@ -22,6 +23,9 @@ interface UserProps {
   refreshToken?: RefreshToken;
   isDeleted?: boolean;
   lastLogin?: Date;
+  numberOfComments?: number;
+  numberOfPosts?: number;
+  userWithMostPosts?: MostPostsUser;
 }
 
 export class User extends AggregateRoot<UserProps> {
@@ -67,6 +71,18 @@ export class User extends AggregateRoot<UserProps> {
     return this.props.refreshToken
   }
 
+  get numberOfComments (): number {
+    return this.props.numberOfComments
+  }
+
+  get numberOfPosts (): number {
+    return this.props.numberOfPosts
+  }
+
+  get userWithMostPosts (): MostPostsUser {
+    return this.props.userWithMostPosts
+  }
+
   public isLoggedIn (): boolean {
     return !!this.props.accessToken && !!this.props.refreshToken
   }
@@ -83,6 +99,18 @@ export class User extends AggregateRoot<UserProps> {
       this.addDomainEvent(new UserDeleted(this));
       this.props.isDeleted = true;
     }
+  }
+
+  public setNumberOfComments (numberOfComments: number): void {
+      this.props.numberOfComments = numberOfComments;
+  }
+
+  public setNumberOfPosts (numberOfPosts: number): void {
+    this.props.numberOfPosts = numberOfPosts;
+  }
+
+  public setUserWithMostPosts (userWithMostPosts: MostPostsUser): void {
+    this.props.userWithMostPosts = userWithMostPosts;
   }
 
   private constructor (props: UserProps, id?: UniqueEntityID) {

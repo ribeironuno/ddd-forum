@@ -4,4 +4,5 @@ export interface UserDTO {
   isEmailVerified?: boolean;
   isAdminUser?: boolean;
   isDeleted?: boolean;
+  numberOfComments?: number;
 }

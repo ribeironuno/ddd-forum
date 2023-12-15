@@ -3,6 +3,7 @@ import { Mapper } from "../../../shared/infra/Mapper";
 import { MemberDetails } from "../domain/memberDetails";
 import { UserName } from "../../users/domain/userName";
 import { MemberDTO } from "../dtos/memberDTO";
+import member from "../../../shared/infra/database/sequelize/models/Member";
 
 export class MemberDetailsMap implements Mapper<MemberDetails> {
 
@@ -23,7 +24,10 @@ export class MemberDetailsMap implements Mapper<MemberDetails> {
     return {
       reputation: memberDetails.reputation,
       user: {
-        username: memberDetails.username.value
+        username: memberDetails.username.value,
+        numberOfComments: memberDetails.numberOfComments,
+        numberOfPosts: memberDetails.numberOfPosts,
+        email: memberDetails.email
       }
     }
   } 

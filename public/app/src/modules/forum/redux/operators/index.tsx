@@ -45,5 +45,5 @@ export {
   downvotePost,
   upvotePost,
   upvoteComment,
-  downvoteComment
+  downvoteComment,
 }

@@ -24,6 +24,24 @@ export class CommentRepo implements ICommentRepo {
     }
   }
 
+  async getCommentsByMemberId (memberId?: MemberId): Promise<CommentDetails[]> {
+    const CommentModel = this.models.Comment;
+    const detailsQuery = this.createBaseDetailsQuery();
+    detailsQuery.include[0].where['member_id'] = memberId.id.toString();
+
+    if (!!memberId === true) {
+      detailsQuery.include.push({
+        model: this.models.CommentVote,
+        as: 'CommentVotes',
+        where: { member_id: memberId.id.toString() },
+        required: false
+      })
+    }
+
+    const comments = await CommentModel.findAll(detailsQuery);
+    return comments.map((c) => CommentDetailsMap.toDomain(c));
+  }
+
   private createBaseDetailsQuery (): any {
     const models = this.models;
     return {

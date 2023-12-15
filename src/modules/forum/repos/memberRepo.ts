@@ -2,6 +2,7 @@
 import { Member } from "../domain/member";
 import { MemberDetails } from "../domain/memberDetails";
 import { MemberId } from "../domain/memberId";
+import {MostPostsUser} from "../../users/domain/mostPostsUser";
 
 export interface IMemberRepo {
   exists (userId: string): Promise<boolean>;

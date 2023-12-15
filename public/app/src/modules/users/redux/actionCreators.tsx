@@ -1,6 +1,7 @@
 
 import * as actions from "./actions";
 import { User } from "../models/user";
+import {ActualMember} from "../models/actualMember";
 
 export type UsersAction = { [key: string]: actions.UsersActionType | any };
 
@@ -14,6 +15,13 @@ function gettingUserProfileSuccess (user: User): UsersAction & { user: User } {
   return {
     type: actions.GETTING_USER_PROFILE_SUCCESS,
     user
+  };
+}
+
+function gettingMemberSuccess (member: ActualMember): UsersAction & { member: ActualMember } {
+  return {
+    type: actions.GETTING_MEMBER_SUCCESS,
+    member
   };
 }
 
@@ -85,6 +93,8 @@ export {
   gettingUserProfile,
   gettingUserProfileSuccess,
   gettingUserProfileFailure,
+
+  gettingMemberSuccess,
 
   loggingIn,
   loggingInSuccess,
