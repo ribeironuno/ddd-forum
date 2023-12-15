@@ -39,7 +39,7 @@ def command_script_stdout(String command) {
 def load_execution_properties(String payload) {
     def payloadObj = readJSON text: payload
 
-    if(payloadObj.action != "closed" && payloadObj.action != "opened" && payloadObj.action != "rollback") {
+    if((payloadObj.action != "closed" && payloadObj.action != "opened" && payloadObj.action != "rollback") || (payloadObj.containsKey("pull_request") && payloadObj.pull_request.user.type == "Bot")) {
         // handles github hooks that aren't supposed to trigger pipeline (pull_request.assgined, pull_request.labeled, etc.)
         branch = "null"
 
@@ -60,7 +60,7 @@ def load_execution_properties(String payload) {
 }
 
 def publish_tag(String message) {
-    if (branch != "null") {
+    if (branch != "null" && rollback.action != "rollback") {
         command("git tag $message && git push origin $message")
     }
 }
@@ -178,7 +178,7 @@ pipeline {
         }
         stage('Checkout') {
             when {
-                expression { branch != "null" }
+                expression { branch != "null" && rollback.action != "rollback"}
             }
             steps {
                 echo "Checking out branch $branch"
@@ -193,7 +193,7 @@ pipeline {
         }
         stage('Build') {
             when {
-                expression { branch != "null" }
+                expression { branch != "null" && rollback.action != "rollback"}
             }
             steps {
                 echo 'Installing...'
@@ -208,7 +208,7 @@ pipeline {
         }
         stage('Code Quality Analysis') {
             when {
-                expression { branch != "null" }
+                expression { branch != "null" && rollback.action != "rollback"}
             }
             steps {
                 echo 'Checking Code Quality...'
@@ -227,7 +227,7 @@ pipeline {
         }
         stage('Unit Tests') {
             when {
-                expression { branch != "null" }
+                expression { branch != "null" && rollback.action != "rollback"}
             }
             steps {
                 echo 'Testing...'
@@ -242,7 +242,7 @@ pipeline {
         }
         stage('Integration Tests') {
             when {
-                expression { branch != "null" }
+                expression { branch != "null" && rollback.action != "rollback"}
             }
             steps {
                 echo 'Integration testing...'
@@ -274,7 +274,7 @@ pipeline {
         }
         stage('Documentation') {
             when {
-                expression { branch != "null" }
+                expression { branch != "null" && rollback.action != "rollback"}
             }
             parallel {
                 stage('Generate tsdocs') {
@@ -299,7 +299,7 @@ pipeline {
         }
         stage('Generate pdf') {
             when {
-                expression { branch != "null" }
+                expression { branch != "null" && rollback.action != "rollback"}
             }
             steps {
                 echo 'Generating pdf..'
@@ -309,7 +309,7 @@ pipeline {
         }
         stage('Generate zip') {
             when {
-                expression { branch != "null" }
+                expression { branch != "null" && rollback.action != "rollback"}
             }
             steps {
                 echo 'Generating zip..'
