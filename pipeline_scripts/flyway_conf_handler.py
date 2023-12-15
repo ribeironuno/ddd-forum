@@ -8,7 +8,6 @@ flyway.url=jdbc:mysql://{0}:3306/data_prod
 flyway.user=tonysoprano
 flyway.password=12345678
 flyway.baselineOnMigrate=true
-flyway.ignoreMissingMigrations=true
 flyway.ignoreMigrationPatterns=*:*
 """.format(value)
     return config_content
