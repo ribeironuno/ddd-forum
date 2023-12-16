@@ -4,7 +4,7 @@ import java.text.SimpleDateFormat
 import groovy.transform.Field
 
 @Field
-def branch 
+def branch
 
 @Field
 def blue_green_state = [currentProd: "", newProd: ""]
@@ -12,7 +12,7 @@ def blue_green_state = [currentProd: "", newProd: ""]
 @Field
 def rollback = [action: "", rollback_migration_v: "", image:""]
 
-def command(String command) {
+def executeCommand(String command) {
     if (isUnix()) {
         sh "$command"
     } else {
@@ -25,7 +25,7 @@ def command_script_status(String command) {
         return sh(script: "$command", returnStatus: true)
     } else {
         return bat(script: "$command", returnStatus: true)
-    }    
+    }
 }
 
 def command_script_stdout(String command) {
@@ -33,7 +33,7 @@ def command_script_stdout(String command) {
         return sh(script: "$command", returnStdout: true)
     } else {
         return bat(script: "$command", returnStdout: true)
-    }    
+    }
 }
 
 def load_execution_properties(String payload) {
@@ -61,7 +61,7 @@ def load_execution_properties(String payload) {
 
 def publish_tag(String message) {
     if (branch != "null" && rollback.action != "rollback") {
-        command("git tag $message && git push origin $message")
+        executeCommand("git tag $message && git push origin $message")
     }
 }
 
@@ -70,16 +70,16 @@ def find_which_prod_is_running() {
         blue_green_state.currentProd = "prod_2"
         blue_green_state.newProd = "prod_1"
         return
-    } 
+    }
 
     def output_json = command_script_stdout("@docker inspect prod_1 -f json").trim()
     def output_object = readJSON text: output_json
 
-    if (output_object[0]["State"]["Running"] == true) { 
+    if (output_object[0]["State"]["Running"] == true) {
         // container with name 'prod1' is running
         blue_green_state.currentProd = "prod_1"
         blue_green_state.newProd = "prod_2"
-    } else { 
+    } else {
         // container with name 'prod2' is running
         blue_green_state.currentProd = "prod_2"
         blue_green_state.newProd = "prod_1"
@@ -89,24 +89,24 @@ def find_which_prod_is_running() {
 def create_new_db(new_db_container, current_db_container) {
     //check if a container with the same name already exists
     if (command_script_status("@docker container inspect $new_db_container") == 0) {
-        command("docker rm $new_db_container")
+        executeCommand("docker rm $new_db_container")
     }
 
     //check if a volume with the same name already exists
     if (command_script_status("@docker volume inspect v_$new_db_container") == 0) {
-        command("docker volume rm v_$new_db_container")
+        executeCommand("docker volume rm v_$new_db_container")
     }
 
     //put db in read mode
-    command(""" 
+    executeCommand(""" 
     docker exec -i $current_db_container mysql -uroot -prootpwd -e "FLUSH TABLES WITH READ LOCK; SET GLOBAL read_only = 1;"
     """)
     // clone mysql volume
-    command("""
+    executeCommand("""
     docker run --rm --volumes-from $current_db_container -v v_$new_db_container:/target alpine sh -c "cp -rp /var/lib/mysql/. /target"
     """)
     //start new db container with cloned volume
-    command("docker run -d --name $new_db_container --volume v_$new_db_container:/var/lib/mysql --network ddd_forum_network mysql:5.6.48")
+    executeCommand("docker run -d --name $new_db_container --volume v_$new_db_container:/var/lib/mysql --network ddd_forum_network mysql:5.6.48")
 }
 
 def get_flyway_schema_version() {
@@ -120,15 +120,15 @@ def db_migrations(String database) {
     def migrate_conf_obj = readJSON text: migrate_conf
 
     if(rollback.action == "rollback" && rollback.rollback_migration_v != "") {
-        command("python ./pipeline_scripts/flyway_conf_handler.py $database")
+        executeCommand("python ./pipeline_scripts/flyway_conf_handler.py $database")
         def flyway_v = get_flyway_schema_version()
-        command("python ./pipeline_scripts/migration_version_handler.py $rollback.rollback_migration_v $flyway_v rollback")        
-        command("docker run --rm --network ddd_forum_network -v $WORKSPACE/flyway/migrations/tmp:/flyway/sql -v $WORKSPACE/flyway/conf:/flyway/conf redgate/flyway:10.2 migrate")
+        executeCommand("python ./pipeline_scripts/migration_version_handler.py $rollback.rollback_migration_v $flyway_v rollback")
+        executeCommand("docker run --rm --network ddd_forum_network -v $WORKSPACE/flyway/migrations/tmp:/flyway/sql -v $WORKSPACE/flyway/conf:/flyway/conf redgate/flyway:10.2 migrate")
     } else if (migrate_conf_obj.migrate == "true") {
-        command("python ./pipeline_scripts/flyway_conf_handler.py $database")
+        executeCommand("python ./pipeline_scripts/flyway_conf_handler.py $database")
         def flyway_v = get_flyway_schema_version()
-        command("python ./pipeline_scripts/migration_version_handler.py null $flyway_v forward")
-        command("docker run --rm --network ddd_forum_network -v $WORKSPACE/flyway/migrations/tmp:/flyway/sql -v $WORKSPACE/flyway/conf:/flyway/conf redgate/flyway:10.2 migrate")   
+        executeCommand("python ./pipeline_scripts/migration_version_handler.py null $flyway_v forward")
+        executeCommand("docker run --rm --network ddd_forum_network -v $WORKSPACE/flyway/migrations/tmp:/flyway/sql -v $WORKSPACE/flyway/conf:/flyway/conf redgate/flyway:10.2 migrate")
     }
 }
 
@@ -139,18 +139,18 @@ def blue_green(String image) {
 
     //check if a container with the same name already exists
     if (command_script_status("@docker inspect $blue_green_state.newProd") == 0) {
-        command("docker rm $blue_green_state.newProd")
+        executeCommand("docker rm $blue_green_state.newProd")
     }
 
     create_new_db(new_db_container, current_db_container)
     db_migrations(new_db_container)
 
-    command("docker run -d --name $blue_green_state.newProd --network ddd_forum_network simaosantos1230212/ddd_forum:$image $new_db_container prod")
+    executeCommand("docker run -d --name $blue_green_state.newProd --network ddd_forum_network simaosantos1230212/ddd_forum:$image $new_db_container prod")
     sleep time: 10, unit: 'SECONDS'
     // run smoke tests
-    command("docker exec -d reverse_proxy sh /etc/nginx/switch_deploy.sh $blue_green_state.newProd")
-    command("docker stop $blue_green_state.currentProd")
-    command("docker stop $current_db_container")
+    executeCommand("docker exec -d reverse_proxy sh /etc/nginx/switch_deploy.sh $blue_green_state.newProd")
+    executeCommand("docker stop $blue_green_state.currentProd")
+    executeCommand("docker stop $current_db_container")
 }
 
 pipeline {
@@ -183,12 +183,12 @@ pipeline {
             steps {
                 echo "Checking out branch $branch"
                 checkout scmGit(
-                    branches: [[name: "$branch"]],
-                    extensions: [],
-                    userRemoteConfigs: [
-                        [credentialsId: "odsoft_ssh_key",
-                        url: 'git@github.com:Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016.git']
-                    ])
+                        branches: [[name: "$branch"]],
+                        extensions: [],
+                        userRemoteConfigs: [
+                                [credentialsId: "odsoft_ssh_key",
+                                 url: 'git@github.com:Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016.git']
+                        ])
             }
         }
         stage('Build') {
@@ -197,10 +197,10 @@ pipeline {
             }
             steps {
                 echo 'Installing...'
-                command('npm install')
+                executeCommand('npm install')
 
                 echo 'Building...'
-                command('npm run build')
+                executeCommand('npm run build')
 
                 echo 'Archiving "binaries"...'
                 archiveArtifacts 'dist/**'
@@ -212,16 +212,26 @@ pipeline {
             }
             steps {
                 echo 'Checking Code Quality...'
-                command('npm run check:code')
+                executeCommand('npm run check:code')
             }
             post {
                 success {
-                    archiveArtifacts 'code_quality_artifacts/**'
-                    echo 'Code Quality Analyses succeed. Report archived.'
+                    publishHTML(target: [allowMissing         : false,
+                                         alwaysLinkToLastBuild: true,
+                                         keepAll              : true,
+                                         reportDir            : 'code_quality_artifacts/',
+                                         reportFiles          : 'eslint_report.html',
+                                         reportName           : 'Code Quality Report'])
+                    echo 'Code Quality Analyses succeeded!'
                 }
                 failure {
-                    archiveArtifacts 'code_quality_artifacts/**'
-                    echo 'Code Quality Analyses failed. Report archived.'
+                    publishHTML(target: [allowMissing         : false,
+                                         alwaysLinkToLastBuild: true,
+                                         keepAll              : true,
+                                         reportDir            : 'code_quality_artifacts/',
+                                         reportFiles          : 'eslint_report.html',
+                                         reportName           : 'Code Quality Report'])
+                    echo 'Code Quality Analyses failed!'
                 }
             }
         }
@@ -230,13 +240,40 @@ pipeline {
                 expression { branch != "null" && rollback.action != "rollback"}
             }
             steps {
-                echo 'Testing...'
-                command('npm run test:unit')
+                echo 'Running Unit tests...'
+                executeCommand('npm run test:unit')
             }
             post {
                 success {
-                    echo 'Test succeeded!'
-                    archiveArtifacts 'unit_tests_artifacts/**'
+                    publishHTML(target: [allowMissing         : false,
+                                         alwaysLinkToLastBuild: true,
+                                         keepAll              : true,
+                                         reportDir            : 'unit_tests_artifacts/',
+                                         reportFiles          : 'test_report.html',
+                                         reportName           : 'Unit Tests Report'])
+                    publishHTML(target: [allowMissing         : false,
+                                         alwaysLinkToLastBuild: true,
+                                         keepAll              : true,
+                                         reportDir            : 'unit_tests_artifacts/coverage',
+                                         reportFiles          : 'index.html',
+                                         reportName           : 'Unit Tests Coverage Report'])
+                    echo 'Unit Tests succeeded!'
+                }
+                failure {
+                    echo 'Unit Tests failed!'
+                    publishHTML(target: [allowMissing         : false,
+                                         alwaysLinkToLastBuild: true,
+                                         keepAll              : true,
+                                         reportDir            : 'unit_tests_artifacts/',
+                                         reportFiles          : 'test_report.html',
+                                         reportName           : 'Unit Tests Report'])
+                    publishHTML(target: [allowMissing         : false,
+                                         alwaysLinkToLastBuild: true,
+                                         keepAll              : true,
+                                         reportDir            : 'unit_tests_artifacts/coverage',
+                                         reportFiles          : 'index.html',
+                                         reportName           : 'Unit Tests Coverage Report'])
+                    echo 'Unit Tests failed!'
                 }
             }
         }
@@ -245,29 +282,51 @@ pipeline {
                 expression { branch != "null" && rollback.action != "rollback"}
             }
             steps {
-                echo 'Integration testing...'
-                command('copy .env.template .env')
+                echo 'Running Integration tests...'
+                executeCommand('copy .env.template .env')
                 echo 'Preparing containers...'
-                command('docker compose -f docker-compose-integration.yml build --no-cache')
-                command('docker compose -f docker-compose-integration.yml up -d')
+                executeCommand('docker compose -f docker-compose-integration.yml build --no-cache')
+                executeCommand('docker compose -f docker-compose-integration.yml up -d')
                 sleep time: 30, unit: 'SECONDS'
-                command('docker exec -i ddd_forum_app npm run test:api')
+                executeCommand('docker exec -i ddd_forum_app npm run test:api')
             }
             post {
                 success {
-                    command("""
+                    executeCommand("""
                     docker cp "ddd_forum_app:/usr/src/ddd/integration_tests_artifacts" .
                     """)
-                    archiveArtifacts 'integration_tests_artifacts/**'
-                    command('docker compose -f docker-compose-integration.yml down')
+                    publishHTML(target: [allowMissing         : false,
+                                         alwaysLinkToLastBuild: true,
+                                         keepAll              : true,
+                                         reportDir            : 'integration_tests_artifacts/',
+                                         reportFiles          : 'test_report.html',
+                                         reportName           : 'Integration Tests Report'])
+                    publishHTML(target: [allowMissing         : false,
+                                         alwaysLinkToLastBuild: true,
+                                         keepAll              : true,
+                                         reportDir            : 'integration_tests_artifacts/coverage',
+                                         reportFiles          : 'index.html',
+                                         reportName           : 'Integration Tests Coverage Report'])
+                    executeCommand('docker compose -f docker-compose-integration.yml down')
                     echo 'Integration tests succeeded!'
                 }
                 failure {
-                    command("""
+                    executeCommand("""
                     docker cp "ddd_forum_app:/usr/src/ddd/integration_tests_artifacts" .
                     """)
-                    archiveArtifacts 'integration_tests_artifacts/**'
-                    command('docker compose -f docker-compose-integration.yml down')
+                    publishHTML(target: [allowMissing         : false,
+                                         alwaysLinkToLastBuild: true,
+                                         keepAll              : true,
+                                         reportDir            : 'integration_tests_artifacts/',
+                                         reportFiles          : 'test_report.html',
+                                         reportName           : 'Integration Tests Report'])
+                    publishHTML(target: [allowMissing         : false,
+                                         alwaysLinkToLastBuild: true,
+                                         keepAll              : true,
+                                         reportDir            : 'integration_tests_artifacts/coverage',
+                                         reportFiles          : 'index.html',
+                                         reportName           : 'Integration Tests Coverage Report'])
+                    executeCommand('docker compose -f docker-compose-integration.yml down')
                     echo 'Integration tests failed!'
                 }
             }
@@ -280,7 +339,7 @@ pipeline {
                 stage('Generate tsdocs') {
                     steps {
                         echo 'Generating tsdocs...'
-                        command('npm run docs:tsdocs')
+                        executeCommand('npm run docs:tsdocs')
 
                         echo 'Archiving tsdocs...'
                         archiveArtifacts 'tsdocs/**'
@@ -289,7 +348,7 @@ pipeline {
                 stage('Generate swagger') {
                     steps {
                         echo 'Generating swagger...'
-                        command('npm run docs:swagger')
+                        executeCommand('npm run docs:swagger')
 
                         echo 'Archiving swagger...'
                         archiveArtifacts 'swagger_docs/**'
@@ -303,7 +362,7 @@ pipeline {
             }
             steps {
                 echo 'Generating pdf..'
-                command('npm run generate:pdf')
+                executeCommand('npm run generate:pdf')
                 archiveArtifacts 'README.pdf'
             }
         }
@@ -313,7 +372,7 @@ pipeline {
             }
             steps {
                 echo 'Generating zip..'
-                command('npm run generate:submission-zip')
+                executeCommand('npm run generate:submission-zip')
                 archiveArtifacts '2023-2024-MEI-ODSOFT-T016.zip'
             }
         }
@@ -323,12 +382,12 @@ pipeline {
             }
             steps {
                 echo 'Deploying...'
-                command("docker build . -t simaosantos1230212/ddd_forum:$BUILD")
-                command("docker tag simaosantos1230212/ddd_forum:$BUILD simaosantos1230212/ddd_forum:latest")
+                executeCommand("docker build . -t simaosantos1230212/ddd_forum:$BUILD")
+                executeCommand("docker tag simaosantos1230212/ddd_forum:$BUILD simaosantos1230212/ddd_forum:latest")
                 withCredentials([usernamePassword(credentialsId: "dockerhub", passwordVariable: 'PASSWORD', usernameVariable: 'USER')]) {
-                    command("echo $PASSWORD| docker login --username $USER --password-stdin")
-                    command("docker push simaosantos1230212/ddd_forum:$BUILD")
-                    command("docker push simaosantos1230212/ddd_forum:latest")
+                    executeCommand("echo $PASSWORD| docker login --username $USER --password-stdin")
+                    executeCommand("docker push simaosantos1230212/ddd_forum:$BUILD")
+                    executeCommand("docker push simaosantos1230212/ddd_forum:latest")
                 }
                 blue_green("latest")
             }
