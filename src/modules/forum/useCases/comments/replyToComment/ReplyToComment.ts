@@ -1,4 +1,3 @@
-
 import { UseCase } from "../../../../../shared/core/UseCase";
 import { IMemberRepo } from "../../../repos/memberRepo";
 import { IPostRepo } from "../../../repos/postRepo";
@@ -15,13 +14,13 @@ import { CommentText } from "../../../domain/commentText";
 import { PostService } from "../../../domain/services/postService";
 
 type Response = Either<
-  ReplyToCommentErrors.CommentNotFoundError |
-  ReplyToCommentErrors.PostNotFoundError |
-  ReplyToCommentErrors.MemberNotFoundError |
-  AppError.UnexpectedError |
-  Result<any>,
-  Result<void>
->
+  | ReplyToCommentErrors.CommentNotFoundError
+  | ReplyToCommentErrors.PostNotFoundError
+  | ReplyToCommentErrors.MemberNotFoundError
+  | AppError.UnexpectedError
+  | Result<any>,
+  Result<string>
+>;
 
 export class ReplyToComment implements UseCase<ReplyToCommentDTO, Promise<Response>> {
   private memberRepo: IMemberRepo;
@@ -29,9 +28,9 @@ export class ReplyToComment implements UseCase<ReplyToCommentDTO, Promise<Respon
   private commentRepo: ICommentRepo;
   private postService: PostService;
 
-  constructor (
-    memberRepo: IMemberRepo, 
-    postRepo: IPostRepo, 
+  constructor(
+    memberRepo: IMemberRepo,
+    postRepo: IPostRepo,
     commentRepo: ICommentRepo,
     postService: PostService
   ) {
@@ -41,16 +40,20 @@ export class ReplyToComment implements UseCase<ReplyToCommentDTO, Promise<Respon
     this.postService = postService;
   }
 
-  private async getPost (slug: PostSlug): Promise<Either<ReplyToCommentErrors.PostNotFoundError, Result<Post>>> {
+  private async getPost(
+    slug: PostSlug
+  ): Promise<Either<ReplyToCommentErrors.PostNotFoundError, Result<Post>>> {
     try {
       const post = await this.postRepo.getPostBySlug(slug.value);
       return right(Result.ok<Post>(post));
     } catch (err) {
-      return left(new ReplyToCommentErrors.PostNotFoundError(slug.value))
+      return left(new ReplyToCommentErrors.PostNotFoundError(slug.value));
     }
   }
 
-  private async getMember (userId: string): Promise<Either<ReplyToCommentErrors.MemberNotFoundError,Result<Member>>> {
+  private async getMember(
+    userId: string
+  ): Promise<Either<ReplyToCommentErrors.MemberNotFoundError, Result<Member>>> {
     try {
       const member = await this.memberRepo.getMemberByUserId(userId);
       return right(Result.ok<Member>(member));
@@ -59,16 +62,18 @@ export class ReplyToComment implements UseCase<ReplyToCommentDTO, Promise<Respon
     }
   }
 
-  private async getParentComment (commentId: string): Promise<Either<ReplyToCommentErrors.CommentNotFoundError,Result<Comment>>> {
+  private async getParentComment(
+    commentId: string
+  ): Promise<Either<ReplyToCommentErrors.CommentNotFoundError, Result<Comment>>> {
     try {
       const comment = await this.commentRepo.getCommentByCommentId(commentId);
       return right(Result.ok<Comment>(comment));
     } catch (err) {
-      return left(new ReplyToCommentErrors.CommentNotFoundError(commentId))
+      return left(new ReplyToCommentErrors.CommentNotFoundError(commentId));
     }
   }
 
-  public async execute (req: ReplyToCommentDTO): Promise<Response> {
+  public async execute(req: ReplyToCommentDTO): Promise<Response> {
     let post: Post;
     let member: Member;
     let slug: PostSlug;
@@ -76,7 +81,6 @@ export class ReplyToComment implements UseCase<ReplyToCommentDTO, Promise<Respon
     const { userId, parentCommentId } = req;
 
     try {
-
       const slugOrError = PostSlug.createFromExisting(req.slug);
 
       if (slugOrError.isFailure) {
@@ -88,16 +92,16 @@ export class ReplyToComment implements UseCase<ReplyToCommentDTO, Promise<Respon
       const asyncResults = await Promise.all([
         this.getPost(slug),
         this.getMember(userId),
-        this.getParentComment(parentCommentId)
-      ])
+        this.getParentComment(parentCommentId),
+      ]);
 
       for (let result of asyncResults) {
         if (result.isLeft()) {
-          return left(result.value)
+          return left(result.value);
         }
       }
 
-      const [ postResult, memberResult, parentCommentResult ] = asyncResults;
+      const [postResult, memberResult, parentCommentResult] = asyncResults;
 
       post = (postResult.value as Result<Post>).getValue();
       member = (memberResult.value as Result<Member>).getValue();
@@ -111,17 +115,17 @@ export class ReplyToComment implements UseCase<ReplyToCommentDTO, Promise<Respon
 
       const commentText: CommentText = commentTextOrError.getValue();
 
-      const replyToCommentResult: Either<Result<any>, Result<void>> = this.postService
-        .replyToComment(post, member, parentComment, commentText);
+      const replyToCommentResult: Either<
+        Result<any>,
+        Result<void>
+      > = this.postService.replyToComment(post, member, parentComment, commentText);
 
       if (replyToCommentResult.isLeft()) {
         return left(replyToCommentResult.value);
       }
 
       await this.postRepo.save(post);
-
-      return right(Result.ok<void>());
-      
+      return right(Result.ok<string>(post.comments.getNewItems()[0].commentId.id.toString()));
     } catch (err) {
       return left(new AppError.UnexpectedError(err));
     }

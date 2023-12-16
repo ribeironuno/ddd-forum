@@ -31,13 +31,8 @@
     "docs:swagger": "npx swagger-jsdoc -d swagger_config.json ./src/**/**.ts ./src/modules/users/infra/http/routes/index.ts -o ./swagger_output.json && node add_servers_to_swagger.mjs",
     "check:code": "eslint dist -f node_modules/eslint-detailed-reporter/lib/detailed.js -o code_quality_artifacts/eslint_report.html",
     "generate:pdf": "ts-node buildtools_scripts/generate-pdf.ts README.md",
-    "generate:submission-zip": "ts-node buildtools_scripts/generate_submission_zip.ts"
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "npm run build",
-      "pre-push": "npm run build"
-    }
+    "generate:submission-zip": "ts-node buildtools_scripts/generate_submission_zip.ts",
+    "test:smoke": "cross-env NODE_ENV=development ts-node pipeline_scripts/smoke-tests.ts"
   },
   "repository": {
     "type": "git",
@@ -80,6 +75,7 @@
     "morgan": "^1.9.1",
     "mysql": "^2.17.1",
     "mysql2": "^1.7.0",
+    "node-fetch": "^2.6.6",
     "nodemon": "^1.19.3",
     "rand-token": "^0.4.0",
     "react-quill": "^1.3.3",
