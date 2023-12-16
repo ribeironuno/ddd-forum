@@ -49,10 +49,30 @@ export class TagService extends BaseAPI implements ITagService {
         }
     }
 
+
+    async getMineTags(): Promise<APIResponse<any>> {
+        try {
+            const accessToken = this.authService.getToken('access-token');
+            const isAuthenticated = !!accessToken === true;
+            const auth = {
+                authorization: accessToken
+            };
+
+            const response = await this.get(`/tags/mine`, null,
+                isAuthenticated ? auth : null
+            );
+            console.log(response.data.tags)
+            return right(Result.ok<TagModel[]>(response.data.tags));
+        } catch (err) {
+            console.log(err)
+            return left(err.response ? err.response.data.message : "Connection failed")
+        }
+    }
+
     public async createTag(name: string): Promise<APIResponse<void>> {
         console.log('tag in create', name)
         try {
-           const result = await this.post('/tags', {name: name},null, {
+            const result = await this.post('/tags', {name: name}, null, {
                 authorization: this.authService.getToken('access-token')
             });
             console.log('create tag result', result)
@@ -75,12 +95,11 @@ export class TagService extends BaseAPI implements ITagService {
         }
     }
 
-
     public async deleteTag(tagName: string): Promise<APIResponse<void>> {
         try {
-            // await this.post('/posts', {title, postType: type, text, link}, null, {
-            //     authorization: this.authService.getToken('access-token')
-            // });
+            await this.post('/tags/delete', {tag: tagName}, null, {
+                authorization: this.authService.getToken('access-token')
+            });
             return right(Result.ok<void>());
         } catch (err) {
             return left(err.response ? err.response.data.message : "Connection failed")

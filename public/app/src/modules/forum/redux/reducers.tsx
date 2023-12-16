@@ -66,6 +66,25 @@ export default function forum(state: ForumState = states,
                 error: action.error
             };
 
+        case actions.GETTING_MINE_TAGS:
+            return {
+                ...state,
+                ...ReduxUtils.reportEventStatus("isGettingTags"),
+                error: ''
+            };
+        case actions.GETTING_MINE_TAGS_SUCCESS:
+            return {
+                ...state,
+                ...ReduxUtils.reportEventStatus("isGettingTags", true),
+                myTags: action.tags
+            };
+        case actions.GETTING_MINE_TAGS_FAILURE:
+            return {
+                ...state,
+                ...ReduxUtils.reportEventStatus("isGettingTags", false),
+                error: action.error
+            };
+
         case actions.DELETING_TAG:
             return {
                 ...state,

@@ -11,6 +11,7 @@ import AuthenticatedRoute from './shared/infra/router/AuthenticatedRoute';
 import SubmitPage from './pages/submit';
 import MemberPage from './pages/member';
 import TagManagement from "./pages/tag";
+import ProfilePage from "./pages/profile";
 
 const App: React.FC = () => {
     return (
@@ -19,6 +20,7 @@ const App: React.FC = () => {
             <Route path="/discuss/:slug" component={DiscussionPage}/>
             <Route path="/comment/:commentId" component={CommentPage}/>
             <Route path="/member/:username" component={MemberPage}/>
+            <Route path="/profile" component={ProfilePage}/>
             <AuthenticatedRoute path="/submit" component={SubmitPage}/>
             <Route path="/join" component={JoinPage}/>
             <Route path="/login" component={LoginPage}/>

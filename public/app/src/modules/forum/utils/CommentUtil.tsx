@@ -25,7 +25,8 @@ export class CommentUtil {
       createdAt: dto.createdAt,
       childComments: [],
       postTitle: dto.postTitle,
-      points: dto.points
+      points: dto.points,
+      tags: dto.tags
     }
   }
 

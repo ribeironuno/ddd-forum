@@ -45,20 +45,16 @@ class TagManagement extends React.Component<TagProps, TagState> {
     }
 
     getTags() {
-        this.props.getTags();
+        // this.props.getTags();
+        this.props.getMineTags();
     }
 
     getSearchedTags() {
-        // return this.props.forum.tags.filter(p => p.memberId == this.props.users.user.userId)
-        return this.props.forum.tags
+        // return this.props.forum.tags.filter(p => p.memberId === this.props.users.user.userId)
+        // return this.props.forum.tags
+        return this.props.forum.myTags
     }
 
-    getMember() {
-        // const username = this.props.match.params.username;
-        const username = (this.props.users.user as User)
-        console.log(username)
-        this.props.getMember(username);
-    }
 
     componentDidMount() {
         this.getTags()
@@ -114,7 +110,7 @@ class TagManagement extends React.Component<TagProps, TagState> {
             });
             setTimeout(() => {
                 window.location.reload();
-                    window.location.href = "/tags"
+                window.location.href = "/tags"
             }, 2000)
         }
     }
@@ -131,7 +127,7 @@ class TagManagement extends React.Component<TagProps, TagState> {
 
     afterSuccessfulDelete(prevProps: TagProps) {
         const currentProps: TagProps = this.props;
-        if (currentProps.forum.isDeletingTag === !prevProps.forum.isDeletingTag) {
+        if (currentProps.forum.isDeletingTagSuccess === !prevProps.forum.isDeletingTagSuccess) {
             toast.success(`Done-zo! 🤠`, {
                 autoClose: 2000
             });
@@ -155,6 +151,7 @@ class TagManagement extends React.Component<TagProps, TagState> {
         this.afterSuccessfulPost(prevProps);
         this.afterFailedPost(prevProps);
         this.afterFailedDelete(prevProps);
+        this.afterSuccessfulDelete(prevProps)
     }
 
 

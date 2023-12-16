@@ -7,7 +7,7 @@ function deleteTag(offset: string) {
         dispatch(actionCreators.deleteTag());
 
         const result = await tagService.deleteTag(offset);
-        console.log('inside getTags', result)
+        console.log('inside delelets', result)
         if (result.isLeft()) {
             const error: string = result.value;
             dispatch(actionCreators.deleteTagFailure(error))

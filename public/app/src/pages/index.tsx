@@ -117,7 +117,7 @@ class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
                 count++;
             }
         });
-        return count == array2.length
+        return count === array2.length
     }
 
     atLeastOneMatchByName(array1: string[], array2: string[]): boolean {
@@ -147,7 +147,7 @@ class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
     };
 
     doFilter() {
-        if (this.state.tagsChosen.length == 0) {
+        if (this.state.tagsChosen.length === 0) {
             return toast.error(`Choose at least one tag! 🤠`, {
                 autoClose: 3000
             })
@@ -157,7 +157,7 @@ class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
 
         const tagsStr = this.state.tagsChosen.map(t => t.tag);
         console.log(tagsStr)
-        if (this.state.otherFilter == 'ONE') {
+        if (this.state.otherFilter === 'ONE') {
             total.forEach(post => {
                 if (this.postsHaveExactSameTags(post.tags, tagsStr)) {
                     tmp.push(post)
@@ -245,7 +245,7 @@ class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
                 />
 
                 {/*OTHER FILTERS*/}
-                {this.state.activeFilter == "OTHER" &&
+                {this.state.activeFilter === "OTHER" &&
                     <>
                         <br/>
                         <SubmitButton
@@ -260,7 +260,7 @@ class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
                             <label>
                                 <input
                                     type="checkbox"
-                                    checked={this.state.otherFilter == 'ONE'}
+                                    checked={this.state.otherFilter === 'ONE'}
                                     onChange={() => this.handleCheckboxChange('ONE')}
                                 />
                                 Exaclty combination/One specific tag
@@ -268,7 +268,7 @@ class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
                             <label>
                                 <input
                                     type="checkbox"
-                                    checked={this.state.otherFilter == 'TWO'}
+                                    checked={this.state.otherFilter === 'TWO'}
                                     onChange={() => this.handleCheckboxChange('TWO')}
                                 />
                                 At least one tag match
@@ -277,7 +277,7 @@ class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
 
                         <br/>
                         <h3>Tags being search</h3>
-                        {this.state.tagsChosen.length == 0 ?
+                        {this.state.tagsChosen.length === 0 ?
                             <h6>Empty </h6>
                             :
                             <>
@@ -295,7 +295,7 @@ class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
                         }
 
                         <h3>Total tags</h3>
-                        {this.state.tagsChosen.length == this.props.forum.tags.length ?
+                        {this.state.tagsChosen.length === this.props.forum.tags.length ?
                             <h4>Empty</h4>
                             :
                             <>

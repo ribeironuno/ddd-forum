@@ -17,11 +17,13 @@ import {getTags} from "./getTags";
 import {createTag} from "./createTag";
 import {deleteTag} from "./deleteTag";
 import {associateTagToPost} from "./associateTagToPost";
+import {getMineTags} from "./getMineTags";
 import {TagModel} from "../../models/TagModel";
 
 export interface IForumOperations {
     submitPost: (title: string, type: PostType, text?: string, link?: string, tags?: TagModel[]) => void;
     getTags: (offset?: string) => void;
+    getMineTags: (offset?: string) => void;
     associateTagToPost: (tagName?: string, postSlug?: string) => void;
     createTag: (offset?: string) => void;
     deleteTag: (offset?: string) => void;
@@ -54,6 +56,7 @@ export {
     submitPost,
     getRecentPosts,
     associateTagToPost,
+    getMineTags,
     getTags,
     deleteTag,
     createTag,

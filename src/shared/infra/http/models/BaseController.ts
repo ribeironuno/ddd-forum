@@ -66,7 +66,7 @@ export abstract class BaseController {
 
   public fail (res: express.Response, error: Error | string) {
     console.log(error);
-    if(error == undefined){
+    if(error === undefined){
       error = 'Some error happened. Check logs'
     }
     return res.status(500).json({

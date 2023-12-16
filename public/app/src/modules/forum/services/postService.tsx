@@ -40,6 +40,8 @@ export class PostService extends BaseAPI implements IPostService {
                 isAuthenticated ? auth : null
             );
 
+            console.log('inside getbyslug', response)
+
             return right(Result.ok<Post>(
                 PostUtil.toViewModel(response.data.post)
             ));

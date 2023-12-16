@@ -41,6 +41,7 @@ interface DiscussionState {
     newCommentText: string;
     filter: CommentFilter;
     filterComments: Comment[];
+    didSearch: boolean;
 }
 
 export type CommentFilter = 'ALL' | 'EXACT' | 'AT_LEAST';
@@ -55,7 +56,8 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
             tagsChosenToFilter: [],
             filter: 'ALL',
             newCommentText: '',
-            filterComments: []
+            filterComments: [],
+            didSearch: false
         }
     }
 
@@ -147,6 +149,8 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
     }
 
     commentsHaveExactSameTags(array1: string[], array2: string[]): boolean {
+        console.log(array1)
+        console.log(array2)
         if (array1.length !== array2.length) {
             return false;
         }
@@ -156,7 +160,7 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
                 count++;
             }
         });
-        return count == array2.length
+        return count === array2.length
     }
 
     atLeastOneMatchByName(array1: string[], array2: string[]): boolean {
@@ -192,28 +196,40 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
     }
 
     doFilter() {
-        if (this.state.tagsChosenToFilter.length == 0 && this.state.filter !== 'ALL') {
+        if (this.state.tagsChosenToFilter.length === 0 && this.state.filter !== 'ALL') {
             return toast.error(`Choose at least one tag! 🤠`, {
                 autoClose: 3000
             })
         }
 
+        this.setState({
+            ...this.state,
+            ['didSearch']: true
+        })
+
         let tmp: Comment[] = []
 
-        const tagsStr = this.props.forum.comments.map(t => t.tags);
+        const tagsStr: string[] = this.state.tagsChosenToFilter.map(tag => tag.tag)
 
-        console.log('ccc',this.props.forum.comments)
-        if (this.state.filter == 'ALL') {
+        if (this.state.filter === 'EXACT') {
             this.props.forum.comments.forEach(comment => {
                 if (this.commentsHaveExactSameTags(comment.tags, tagsStr)) {
                     tmp.push(comment)
                 }
             })
-        } else if (this.state.filter === 'EXACT') {
+            this.setState({
+                ...this.state,
+                ['filterComments']: tmp
+            })
+        } else if (this.state.filter === 'AT_LEAST') {
             this.props.forum.comments.forEach(comment => {
                 if (this.atLeastOneMatchByName(comment.tags, tagsStr)) {
                     tmp.push(comment)
                 }
+            })
+            this.setState({
+                ...this.state,
+                ['filterComments']: tmp
             })
         } else {
             this.setState({
@@ -221,10 +237,6 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
                 ['filterComments']: this.props.forum.comments
             })
         }
-        this.setState({
-            ...this.state,
-            ['filterComments']: tmp
-        })
     }
 
     handleCheckboxChange(type: CommentFilter) {
@@ -333,9 +345,9 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
                             :
                             <>
                                 {this.state.tagsChosen.length === 0 ?
-                                    <h5>Without tags</h5>
+                                    <h6>Empty</h6>
                                     :
-                                    <h6>(click to disassociate)</h6>}
+                                    <h6>(Click to disassociate)</h6>}
                             </>
                         }
                         {this.state.tagsChosen.length !== this.props.forum.tags.length &&
@@ -362,8 +374,7 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
                 <br/>
 
                 <hr style={{margin: '20px 0', border: 'none', borderBottom: '4px solid #ccc'}}/>
-                <h2>Discussion</h2>
-                <br/>
+                <h2>Discussion Section</h2>
                 <SubmitButton
                     text="Search"
                     onClick={() => this.doFilter()}
@@ -374,7 +385,7 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
                     <label>
                         <input
                             type="checkbox"
-                            checked={this.state.filter == 'ALL'}
+                            checked={this.state.filter === 'ALL'}
                             onChange={() => this.handleCheckboxChange('ALL')}
                         />
                         All
@@ -382,7 +393,7 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
                     <label>
                         <input
                             type="checkbox"
-                            checked={this.state.filter == 'EXACT'}
+                            checked={this.state.filter === 'EXACT'}
                             onChange={() => this.handleCheckboxChange('EXACT')}
                         />
                         Exaclty combination/One specific tag
@@ -390,21 +401,19 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
                     <label>
                         <input
                             type="checkbox"
-                            checked={this.state.filter == 'AT_LEAST'}
+                            checked={this.state.filter === 'AT_LEAST'}
                             onChange={() => this.handleCheckboxChange('AT_LEAST')}
                         />
                         At least one tag match
                     </label>
-                    <br/>
-                    <br/>
-                    <br/>
                 </div>
 
-                <h3>Tags being search</h3>
-                {this.state.tagsChosenToFilter.length == 0 ?
-                    <h6>Empty </h6>
+                <h3>Tags being filter in the comments</h3>
+                {this.state.tagsChosenToFilter.length === 0 ?
+                    <h6>Empty</h6>
                     :
                     <>
+                        <h6>(Click to remove)</h6>
                         {
                             this.state.tagsChosenToFilter.map((p, i) => (
                                 <TagRow
@@ -419,11 +428,11 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
                 }
 
                 <h3>Total tags</h3>
-                {this.state.tagsChosenToFilter.length == this.props.forum.tags.length ?
+                {this.state.tagsChosenToFilter.length === this.props.forum.tags.length ?
                     <h4>Empty</h4>
                     :
                     <>
-                        <h6>Click to remove</h6>
+                        <h6>(Click to add to the filter section)</h6>
                         {this.getSearchedTags().map((p, i) => (
                             <>
                                 {!this.isChosenOfFilter(p) &&
@@ -441,8 +450,6 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
 
                 }
 
-                {/*{JSON.stringify(comments)}*/}
-
                 {/*{comments.map((c, i) => (*/}
                 {/*    <PostComment*/}
                 {/*        key={i}*/}
@@ -454,14 +461,20 @@ class DiscussionPage extends React.Component<DiscussionPageProps, DiscussionStat
                 {/*))}*/}
 
 
+                <h3>Results ({this.state.filterComments.length})</h3>
+                {!this.state.didSearch &&
+                    <h4>Please search first</h4>
+                }
                 {this.state.filterComments.map((c, i) => (
-                    <PostComment
-                        key={i}
-                        onDownvoteClicked={() => this.props.downvoteComment(c.commentId)}
-                        onUpvoteClicked={() => this.props.upvoteComment(c.commentId)}
-                        isLoggedIn={this.props.users.isAuthenticated}
-                        {...c}
-                    />
+                    <>
+                        <PostComment
+                            key={i}
+                            onDownvoteClicked={() => this.props.downvoteComment(c.commentId)}
+                            onUpvoteClicked={() => this.props.upvoteComment(c.commentId)}
+                            isLoggedIn={this.props.users.isAuthenticated}
+                            {...c}
+                        />
+                    </>
                 ))}
 
                 {this.props.forum.isCreatingReplyToPost ? <FullPageLoader/> : ''}

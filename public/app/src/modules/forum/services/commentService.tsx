@@ -68,8 +68,10 @@ export class CommentService extends BaseAPI implements ICommentService {
                 isAuthenticated ? auth : null
             );
 
+            console.log('inside get comments', response.data.posts)
+
             return right(Result.ok<Comment[]>(
-                response.data.comments.map((c: CommentDTO) => CommentUtil.toViewModel(c)))
+                response.data.posts.map((c: CommentDTO) => CommentUtil.toViewModel(c)))
             );
         } catch (err) {
             return left(err.response ? err.response.data.message : "Connection failed")

@@ -70,6 +70,8 @@ export interface ForumState {
 
     tags: TagModel[];
 
+    myTags: TagModel[];
+
     post: Post | {};
 
     comments: Comment[];
@@ -147,6 +149,7 @@ const initialForumState: ForumState = {
   popularPosts: [],
 
     tags: [],
+    myTags: [],
 
     post: {},
 

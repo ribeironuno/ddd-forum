@@ -12,6 +12,13 @@ const PostCommentAuthorAndText: React.FC<PostCommentAuthorAndTextProps> = (props
     <div className="comment-meta">
       {props.member.username} | <a href={`/comment/${props.commentId}`}>{moment(props.createdAt).fromNow()}</a>
     </div>
+      <br/>
+        {props.tags && props.tags.length > 0
+            ?
+            <span>Tags: {props.tags.join(', ')}</span>
+            :
+            <span>Without tags</span>
+        }
     <p className="comment-text"><b dangerouslySetInnerHTML={{ __html: props.text }}/></p>
   </div>
 )

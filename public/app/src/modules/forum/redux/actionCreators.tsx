@@ -89,6 +89,26 @@ function getTagsFailure(error: string): ForumAction {
     };
 }
 
+function getMineTags(): ForumAction {
+    return {
+        type: actions.GETTING_MINE_TAGS
+    };
+}
+
+function getMineTagsSuccess(tags: TagModel[]): ForumAction {
+    return {
+        type: actions.GETTING_MINE_TAGS_SUCCESS,
+        tags
+    };
+}
+
+function getMineTagsFailure(error: string): ForumAction {
+    return {
+        type: actions.GETTING_MINE_TAGS_FAILURE,
+        error
+    };
+}
+
 function deleteTag(): ForumAction {
     return {
         type: actions.DELETING_TAG
@@ -350,6 +370,10 @@ export {
     getTags,
     getTagsSuccess,
     getTagsFailure,
+
+    getMineTags,
+    getMineTagsSuccess,
+    getMineTagsFailure,
 
     deleteTag,
     deleteTagSuccess,
