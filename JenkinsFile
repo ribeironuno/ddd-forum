@@ -10,7 +10,7 @@ def branch
 def blue_green_state = [currentProd: "", newProd: ""]
 
 @Field
-def rollback = [action: "", rollback_migration_v: "", image:""]
+def rollback = [action: "", rollback_migration_v: "", image: ""]
 
 def execute_command(String command) {
     if (isUnix()) {
@@ -39,15 +39,15 @@ def command_script_stdout(String command) {
 def load_execution_properties(String payload) {
     def payloadObj = readJSON text: payload
 
-    if((payloadObj.action != "closed" && payloadObj.action != "opened" && payloadObj.action != "rollback") || (payloadObj.containsKey("pull_request") && payloadObj.pull_request.user.type == "Bot")) {
+    if ((payloadObj.action != "closed" && payloadObj.action != "opened" && payloadObj.action != "rollback") || (payloadObj.containsKey("pull_request") && payloadObj.pull_request.user.type == "Bot")) {
         // handles github hooks that aren't supposed to trigger pipeline (pull_request.assgined, pull_request.labeled, etc.)
         branch = "null"
 
-    } else if(payloadObj.action == "closed" && payloadObj.pull_request.merged == true) {
+    } else if (payloadObj.action == "closed" && payloadObj.pull_request.merged == true) {
         // pipeline runs for a branch that has recently received new contributions
         branch = payloadObj.pull_request.base.ref
 
-    } else if(payloadObj.action == "opened") {
+    } else if (payloadObj.action == "opened") {
         // pipeline runs for a branch that wants to be merged
         branch = payloadObj.pull_request.head.ref
 
@@ -78,11 +78,11 @@ def find_which_prod_is_running() {
 }
 
 def container_exists(String container) {
-    return command_script_status("@docker container inspect $container -f json") == 0
+    return command_script_status("@docker container inspect $container") == 0
 }
 
 def is_container_running(String container) {
-    def output_json = command_script_stdout("@docker container inspect $container -f json").trim()
+    def output_json = command_script_stdout("@docker container inspect $container").trim()
     def output_object = readJSON text: output_json
     return output_object[0]["State"]["Running"]
 }
@@ -117,7 +117,7 @@ def db_migrations(String database) {
     def migrate_conf = readFile('flyway/migrate-conf.json').trim()
     def migrate_conf_obj = readJSON text: migrate_conf
 
-    if(rollback.action == "rollback" && rollback.rollback_migration_v != "") {
+    if (rollback.action == "rollback" && rollback.rollback_migration_v != "") {
         execute_command("python ./pipeline_scripts/flyway_conf_handler.py $database")
         def flyway_v = get_flyway_schema_version()
         execute_command("python ./pipeline_scripts/migration_version_handler.py $rollback.rollback_migration_v $flyway_v rollback")
@@ -147,12 +147,21 @@ def handle_new_prod_app(String image) {
 }
 
 def stop_and_remove_container(String container) {
-    if(container_exists(container) && is_container_running(container)) {
+    if (container_exists(container) && is_container_running(container)) {
         execute_command("docker stop $container")
         execute_command("docker rm $container")
-    } else if(container_exists(container)) {
+    } else if (container_exists(container)) {
         execute_command("docker rm $container")
     }
+}
+
+def publish_html(String reportDir, String reportFiles, String reportName) {
+    publishHTML(target: [allowMissing         : false,
+                         alwaysLinkToLastBuild: true,
+                         keepAll              : false,
+                         reportDir            : reportDir,
+                         reportFiles          : reportFiles,
+                         reportName           : reportName])
 }
 
 pipeline {
@@ -180,7 +189,7 @@ pipeline {
         }
         stage('Checkout') {
             when {
-                expression { branch != "null" && rollback.action != "rollback"}
+                expression { branch != "null" && rollback.action != "rollback" }
             }
             steps {
                 echo "Checking out branch $branch"
@@ -189,13 +198,13 @@ pipeline {
                         extensions: [],
                         userRemoteConfigs: [
                                 [credentialsId: "odsoft_ssh_key",
-                                 url: 'git@github.com:Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016.git']
+                                 url          : 'git@github.com:Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016.git']
                         ])
             }
         }
         stage('Build') {
             when {
-                expression { branch != "null" && rollback.action != "rollback"}
+                expression { branch != "null" && rollback.action != "rollback" }
             }
             steps {
                 echo 'Installing...'
@@ -210,7 +219,7 @@ pipeline {
         }
         stage('Code Quality Analysis') {
             when {
-                expression { branch != "null" && rollback.action != "rollback"}
+                expression { branch != "null" && rollback.action != "rollback" }
             }
             steps {
                 echo 'Checking Code Quality...'
@@ -218,28 +227,18 @@ pipeline {
             }
             post {
                 success {
-                    publishHTML(target: [allowMissing         : false,
-                                         alwaysLinkToLastBuild: true,
-                                         keepAll              : true,
-                                         reportDir            : 'code_quality_artifacts/',
-                                         reportFiles          : 'eslint_report.html',
-                                         reportName           : 'Code Quality Report'])
+                    publish_html('code_quality_artifacts/', 'eslint_report.html', 'Code Quality Report')
                     echo 'Code Quality Analyses succeeded!'
                 }
                 failure {
-                    publishHTML(target: [allowMissing         : false,
-                                         alwaysLinkToLastBuild: true,
-                                         keepAll              : true,
-                                         reportDir            : 'code_quality_artifacts/',
-                                         reportFiles          : 'eslint_report.html',
-                                         reportName           : 'Code Quality Report'])
+                    publish_html('code_quality_artifacts/', 'eslint_report.html', 'Code Quality Report')
                     echo 'Code Quality Analyses failed!'
                 }
             }
         }
         stage('Unit Tests') {
             when {
-                expression { branch != "null" && rollback.action != "rollback"}
+                expression { branch != "null" && rollback.action != "rollback" }
             }
             steps {
                 echo 'Running Unit tests...'
@@ -247,41 +246,20 @@ pipeline {
             }
             post {
                 success {
-                    publishHTML(target: [allowMissing         : false,
-                                         alwaysLinkToLastBuild: true,
-                                         keepAll              : true,
-                                         reportDir            : 'unit_tests_artifacts/',
-                                         reportFiles          : 'test_report.html',
-                                         reportName           : 'Unit Tests Report'])
-                    publishHTML(target: [allowMissing         : false,
-                                         alwaysLinkToLastBuild: true,
-                                         keepAll              : true,
-                                         reportDir            : 'unit_tests_artifacts/coverage',
-                                         reportFiles          : 'index.html',
-                                         reportName           : 'Unit Tests Coverage Report'])
+                    publish_html('unit_tests_artifacts/', 'test_report.html', 'Unit Tests Report')
+                    publish_html('unit_tests_artifacts/coverage', 'index.html', 'Unit Tests Coverage Report')
                     echo 'Unit Tests succeeded!'
                 }
                 failure {
-                    echo 'Unit Tests failed!'
-                    publishHTML(target: [allowMissing         : false,
-                                         alwaysLinkToLastBuild: true,
-                                         keepAll              : true,
-                                         reportDir            : 'unit_tests_artifacts/',
-                                         reportFiles          : 'test_report.html',
-                                         reportName           : 'Unit Tests Report'])
-                    publishHTML(target: [allowMissing         : false,
-                                         alwaysLinkToLastBuild: true,
-                                         keepAll              : true,
-                                         reportDir            : 'unit_tests_artifacts/coverage',
-                                         reportFiles          : 'index.html',
-                                         reportName           : 'Unit Tests Coverage Report'])
+                    publish_html('unit_tests_artifacts/', 'test_report.html', 'Unit Tests Report')
+                    publish_html('unit_tests_artifacts/coverage', 'index.html', 'Unit Tests Coverage Report')
                     echo 'Unit Tests failed!'
                 }
             }
         }
         stage('Integration Tests') {
             when {
-                expression { branch != "null" && rollback.action != "rollback"}
+                expression { branch != "null" && rollback.action != "rollback" }
             }
             steps {
                 echo 'Running Integration tests...'
@@ -296,18 +274,9 @@ pipeline {
                     execute_command("""
                     docker cp "ddd_forum_app:/usr/src/ddd/integration_tests_artifacts" .
                     """)
-                    publishHTML(target: [allowMissing         : false,
-                                         alwaysLinkToLastBuild: true,
-                                         keepAll              : true,
-                                         reportDir            : 'integration_tests_artifacts/',
-                                         reportFiles          : 'test_report.html',
-                                         reportName           : 'Integration Tests Report'])
-                    publishHTML(target: [allowMissing         : false,
-                                         alwaysLinkToLastBuild: true,
-                                         keepAll              : true,
-                                         reportDir            : 'integration_tests_artifacts/coverage',
-                                         reportFiles          : 'index.html',
-                                         reportName           : 'Integration Tests Coverage Report'])
+                    publish_html('integration_tests_artifacts/', 'test_report.html', 'Integration Tests Report')
+                    publish_html('integration_tests_artifacts/coverage', 'index.html', 'Integration Tests Coverage Report')
+                    stop_and_remove_container("ddd_forum_app")
                     execute_command('docker compose -f docker-compose-integration.yml down')
                     echo 'Integration tests succeeded!'
                 }
@@ -315,18 +284,9 @@ pipeline {
                     execute_command("""
                     docker cp "ddd_forum_app:/usr/src/ddd/integration_tests_artifacts" .
                     """)
-                    publishHTML(target: [allowMissing         : false,
-                                         alwaysLinkToLastBuild: true,
-                                         keepAll              : true,
-                                         reportDir            : 'integration_tests_artifacts/',
-                                         reportFiles          : 'test_report.html',
-                                         reportName           : 'Integration Tests Report'])
-                    publishHTML(target: [allowMissing         : false,
-                                         alwaysLinkToLastBuild: true,
-                                         keepAll              : true,
-                                         reportDir            : 'integration_tests_artifacts/coverage',
-                                         reportFiles          : 'index.html',
-                                         reportName           : 'Integration Tests Coverage Report'])
+                    publish_html('integration_tests_artifacts/', 'test_report.html', 'Integration Tests Report')
+                    publish_html('integration_tests_artifacts/coverage', 'index.html', 'Integration Tests Coverage Report')
+                    stop_and_remove_container("ddd_forum_app")
                     execute_command('docker compose -f docker-compose-integration.yml down')
                     echo 'Integration tests failed!'
                 }
@@ -334,7 +294,7 @@ pipeline {
         }
         stage('Documentation') {
             when {
-                expression { branch != "null" && rollback.action != "rollback"}
+                expression { branch != "null" && rollback.action != "rollback" }
             }
             parallel {
                 stage('Generate tsdocs') {
@@ -359,7 +319,7 @@ pipeline {
         }
         stage('Generate pdf') {
             when {
-                expression { branch != "null" && rollback.action != "rollback"}
+                expression { branch != "null" && rollback.action != "rollback" }
             }
             steps {
                 echo 'Generating pdf..'
@@ -369,7 +329,7 @@ pipeline {
         }
         stage('Generate zip') {
             when {
-                expression { branch != "null" && rollback.action != "rollback"}
+                expression { branch != "null" && rollback.action != "rollback" }
             }
             steps {
                 echo 'Generating zip..'
@@ -379,7 +339,7 @@ pipeline {
         }
         stage('Deployment') {
             when {
-                expression { branch == "master" &&  rollback.action != "rollback"}
+                expression { branch == "master" && rollback.action != "rollback" }
             }
             stages {
                 stage("Push docker image and find out production state") {
@@ -415,7 +375,7 @@ pipeline {
                         }
                     }
                 }
-                stage("Smoke tests and redirect traffic with nginx")  {
+                stage("Smoke tests and redirect traffic with nginx") {
                     steps {
                         execute_command("docker exec -i $blue_green_state.newProd npm run test:smoke")
                         execute_command("docker exec -d reverse_proxy sh /etc/nginx/switch_deploy.sh $blue_green_state.newProd")
@@ -430,7 +390,7 @@ pipeline {
                         }
                         stage('Shutdown old db container') {
                             steps {
-                                stop_and_remove_container("ddd_forum_mysql_$blue_green_state.currentProd") 
+                                stop_and_remove_container("ddd_forum_mysql_$blue_green_state.currentProd")
                             }
                         }
                     }
@@ -445,7 +405,7 @@ pipeline {
         }
         stage('Deployment - Rollback') {
             when {
-                expression { rollback.action == "rollback"}
+                expression { rollback.action == "rollback" }
             }
             stages {
                 stage("Find out production state") {
@@ -468,7 +428,7 @@ pipeline {
                         }
                     }
                 }
-                stage("Smoke tests and redirect traffic with nginx")  {
+                stage("Smoke tests and redirect traffic with nginx") {
                     steps {
                         execute_command("docker exec -i $blue_green_state.newProd npm run test:smoke")
                         execute_command("docker exec -d reverse_proxy sh /etc/nginx/switch_deploy.sh $blue_green_state.newProd")
@@ -483,7 +443,7 @@ pipeline {
                         }
                         stage('Shutdown old db container') {
                             steps {
-                                stop_and_remove_container("ddd_forum_mysql_$blue_green_state.currentProd") 
+                                stop_and_remove_container("ddd_forum_mysql_$blue_green_state.currentProd")
                             }
                         }
                     }
