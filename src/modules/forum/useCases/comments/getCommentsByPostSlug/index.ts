@@ -1,17 +1,12 @@
-
 import { GetCommentsByPostSlug } from "./GetCommentsByPostSlug";
-import { commentRepo, memberRepo } from "../../../repos";
+import { commentRepo, commentTagsRepo, memberRepo } from "../../../repos";
 import { GetCommentsByPostSlugController } from "./GetCommentsByPostSlugController";
 
-const getCommentsByPostSlug = new GetCommentsByPostSlug(
-  commentRepo, memberRepo
-)
+const getCommentsByPostSlug = new GetCommentsByPostSlug(commentRepo, memberRepo);
 
 const getCommentsByPostSlugController = new GetCommentsByPostSlugController(
-  getCommentsByPostSlug
-)
-
-export { 
   getCommentsByPostSlug,
-  getCommentsByPostSlugController
-}
+  commentTagsRepo
+);
+
+export { getCommentsByPostSlug, getCommentsByPostSlugController };

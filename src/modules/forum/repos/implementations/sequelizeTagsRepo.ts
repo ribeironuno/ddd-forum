@@ -96,7 +96,16 @@ export class TagsRepo implements ITagsRepo {
     return tag.tag_id;
   }
 
-  delete(tag: TagId): Promise<any> {
-    throw new Error("Method not implemented.");
+  async getTagByName(name: string): Promise<any> {
+    const TagModel = this.models.Tag;
+    const detailsQuery = this.createBaseQuery();
+    detailsQuery.where["name"] = name;
+    const tag = await TagModel.findOne(detailsQuery);
+    return tag;
+  }
+
+  async delete(tagId: string): Promise<any> {
+    const TagModel = this.models.Tag;
+    await TagModel.destroy({ where: { tag_id: tagId } });
   }
 }

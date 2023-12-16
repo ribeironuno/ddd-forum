@@ -5,6 +5,7 @@ import { getMemberTagsController } from "../../../useCases/tags/getMemberTags";
 import { getTagsController } from "../../../useCases/tags/getTags";
 import { addTagToPostController } from "../../../useCases/tags/addTagToPost";
 import { addTagsToCommentController } from "../../../useCases/tags/addTagsToComment";
+import { deleteTagController } from "../../../useCases/tags/delete";
 
 const tagsRouter = express.Router();
 
@@ -26,6 +27,10 @@ tagsRouter.post("/post", middleware.includeDecodedTokenIfExists(), (req, res) =>
 
 tagsRouter.post("/comment", middleware.includeDecodedTokenIfExists(), (req, res) =>
   addTagsToCommentController.execute(req, res)
+);
+
+tagsRouter.post("/delete", middleware.includeDecodedTokenIfExists(), (req, res) =>
+  deleteTagController.execute(req, res)
 );
 
 export { tagsRouter };

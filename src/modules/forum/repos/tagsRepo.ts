@@ -7,7 +7,8 @@ export interface ITagsRepo {
   getTagsByMemberId(memberId: string): Promise<Tag[]>;
   getAll(): Promise<Tag[]>;
   save(tag: Tag): Promise<any>;
-  delete(tag: TagId): Promise<any>;
+  delete(tagId: string): Promise<any>;
   getTagNameById(id: string): Promise<string>;
   getTagIdByName(name: string): Promise<any>;
+  getTagByName(name: string): Promise<any>;
 }
