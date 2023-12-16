@@ -20,21 +20,6 @@ services:
       - ddd_forum_network_integration
     restart: always
 
-  app:
-    container_name: ddd_forum_app
-    build:
-      context: .
-      dockerfile: Dockerfile
-    networks:
-      - ddd_forum_network_integration
-    depends_on:
-      - mysql
-      - redis
-    ports:
-      - 3000
-      - 5001
-    restart: always
-
 networks:
   ddd_forum_network_integration:
     name: ddd_forum_network_integration
