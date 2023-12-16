@@ -12,7 +12,7 @@ def blue_green_state = [currentProd: "", newProd: ""]
 @Field
 def rollback = [action: "", rollback_migration_v: "", image:""]
 
-def executeCommand(String command) {
+def execute_command(String command) {
     if (isUnix()) {
         sh "$command"
     } else {
@@ -61,21 +61,12 @@ def load_execution_properties(String payload) {
 
 def publish_tag(String message) {
     if (branch != "null" && rollback.action != "rollback") {
-        executeCommand("git tag $message && git push origin $message")
+        execute_command("git tag $message && git push origin $message")
     }
 }
 
 def find_which_prod_is_running() {
-    if(command_script_status("@docker inspect prod_1 -f json") != 0) {
-        blue_green_state.currentProd = "prod_2"
-        blue_green_state.newProd = "prod_1"
-        return
-    }
-
-    def output_json = command_script_stdout("@docker inspect prod_1 -f json").trim()
-    def output_object = readJSON text: output_json
-
-    if (output_object[0]["State"]["Running"] == true) {
+    if (container_exists("prod_1") && is_container_running("prod_1")) {
         // container with name 'prod1' is running
         blue_green_state.currentProd = "prod_1"
         blue_green_state.newProd = "prod_2"
@@ -86,27 +77,34 @@ def find_which_prod_is_running() {
     }
 }
 
+def container_exists(String container) {
+    return command_script_status("@docker container inspect $container -f json") == 0
+}
+
+def is_container_running(String container) {
+    def output_json = command_script_stdout("@docker container inspect $container -f json").trim()
+    def output_object = readJSON text: output_json
+    return output_object[0]["State"]["Running"]
+}
+
 def create_new_db(new_db_container, current_db_container) {
-    //check if a container with the same name already exists
-    if (command_script_status("@docker container inspect $new_db_container") == 0) {
-        executeCommand("docker rm $new_db_container")
-    }
+    stop_and_remove_container(new_db_container) // stop and remove container if has the same name
 
     //check if a volume with the same name already exists
     if (command_script_status("@docker volume inspect v_$new_db_container") == 0) {
-        executeCommand("docker volume rm v_$new_db_container")
+        execute_command("docker volume rm v_$new_db_container")
     }
 
     //put db in read mode
-    executeCommand(""" 
+    execute_command(""" 
     docker exec -i $current_db_container mysql -uroot -prootpwd -e "FLUSH TABLES WITH READ LOCK; SET GLOBAL read_only = 1;"
     """)
     // clone mysql volume
-    executeCommand("""
+    execute_command("""
     docker run --rm --volumes-from $current_db_container -v v_$new_db_container:/target alpine sh -c "cp -rp /var/lib/mysql/. /target"
     """)
     //start new db container with cloned volume
-    executeCommand("docker run -d --name $new_db_container --volume v_$new_db_container:/var/lib/mysql --network ddd_forum_network mysql:5.6.48")
+    execute_command("docker run -d --name $new_db_container --volume v_$new_db_container:/var/lib/mysql --network ddd_forum_network mysql:5.6.48")
 }
 
 def get_flyway_schema_version() {
@@ -120,37 +118,41 @@ def db_migrations(String database) {
     def migrate_conf_obj = readJSON text: migrate_conf
 
     if(rollback.action == "rollback" && rollback.rollback_migration_v != "") {
-        executeCommand("python ./pipeline_scripts/flyway_conf_handler.py $database")
+        execute_command("python ./pipeline_scripts/flyway_conf_handler.py $database")
         def flyway_v = get_flyway_schema_version()
-        executeCommand("python ./pipeline_scripts/migration_version_handler.py $rollback.rollback_migration_v $flyway_v rollback")
-        executeCommand("docker run --rm --network ddd_forum_network -v $WORKSPACE/flyway/migrations/tmp:/flyway/sql -v $WORKSPACE/flyway/conf:/flyway/conf redgate/flyway:10.2 migrate")
+        execute_command("python ./pipeline_scripts/migration_version_handler.py $rollback.rollback_migration_v $flyway_v rollback")
+        execute_command("docker run --rm --network ddd_forum_network -v $WORKSPACE/flyway/migrations/tmp:/flyway/sql -v $WORKSPACE/flyway/conf:/flyway/conf redgate/flyway:10.2 migrate")
     } else if (migrate_conf_obj.migrate == "true") {
-        executeCommand("python ./pipeline_scripts/flyway_conf_handler.py $database")
+        execute_command("python ./pipeline_scripts/flyway_conf_handler.py $database")
         def flyway_v = get_flyway_schema_version()
-        executeCommand("python ./pipeline_scripts/migration_version_handler.py null $flyway_v forward")
-        executeCommand("docker run --rm --network ddd_forum_network -v $WORKSPACE/flyway/migrations/tmp:/flyway/sql -v $WORKSPACE/flyway/conf:/flyway/conf redgate/flyway:10.2 migrate")
+        execute_command("python ./pipeline_scripts/migration_version_handler.py null $flyway_v forward")
+        execute_command("docker run --rm --network ddd_forum_network -v $WORKSPACE/flyway/migrations/tmp:/flyway/sql -v $WORKSPACE/flyway/conf:/flyway/conf redgate/flyway:10.2 migrate")
     }
 }
 
-def blue_green(String image) {
-    find_which_prod_is_running()
+def handle_new_prod_db() {
     def new_db_container = "ddd_forum_mysql_$blue_green_state.newProd"
-    def current_db_container = "ddd_forum_mysql_" + blue_green_state.currentProd
-
-    //check if a container with the same name already exists
-    if (command_script_status("@docker inspect $blue_green_state.newProd") == 0) {
-        executeCommand("docker rm $blue_green_state.newProd")
-    }
+    def current_db_container = "ddd_forum_mysql_$blue_green_state.currentProd"
 
     create_new_db(new_db_container, current_db_container)
-    db_migrations(new_db_container)
-
-    executeCommand("docker run -d --name $blue_green_state.newProd --network ddd_forum_network simaosantos1230212/ddd_forum:$image $new_db_container prod")
     sleep time: 10, unit: 'SECONDS'
-    // run smoke tests
-    executeCommand("docker exec -d reverse_proxy sh /etc/nginx/switch_deploy.sh $blue_green_state.newProd")
-    executeCommand("docker stop $blue_green_state.currentProd")
-    executeCommand("docker stop $current_db_container")
+    db_migrations(new_db_container)
+}
+
+def handle_new_prod_app(String image) {
+    def new_db_container = "ddd_forum_mysql_$blue_green_state.newProd"
+    stop_and_remove_container(blue_green_state.newProd) // stop and remove container if has the same name
+    execute_command("docker run -d --name $blue_green_state.newProd --network ddd_forum_network simaosantos1230212/ddd_forum:$image $new_db_container prod")
+    sleep time: 10, unit: 'SECONDS'
+}
+
+def stop_and_remove_container(String container) {
+    if(container_exists(container) && is_container_running(container)) {
+        execute_command("docker stop $container")
+        execute_command("docker rm $container")
+    } else if(container_exists(container)) {
+        execute_command("docker rm $container")
+    }
 }
 
 pipeline {
@@ -197,10 +199,10 @@ pipeline {
             }
             steps {
                 echo 'Installing...'
-                executeCommand('npm install')
+                execute_command('npm install')
 
                 echo 'Building...'
-                executeCommand('npm run build')
+                execute_command('npm run build')
 
                 echo 'Archiving "binaries"...'
                 archiveArtifacts 'dist/**'
@@ -212,7 +214,7 @@ pipeline {
             }
             steps {
                 echo 'Checking Code Quality...'
-                executeCommand('npm run check:code')
+                execute_command('npm run check:code')
             }
             post {
                 success {
@@ -241,7 +243,7 @@ pipeline {
             }
             steps {
                 echo 'Running Unit tests...'
-                executeCommand('npm run test:unit')
+                execute_command('npm run test:unit')
             }
             post {
                 success {
@@ -283,16 +285,16 @@ pipeline {
             }
             steps {
                 echo 'Running Integration tests...'
-                executeCommand('copy .env.template .env')
+                execute_command('copy .env.template .env')
                 echo 'Preparing containers...'
-                executeCommand('docker compose -f docker-compose-integration.yml build --no-cache')
-                executeCommand('docker compose -f docker-compose-integration.yml up -d')
+                execute_command('docker compose -f docker-compose-integration.yml build --no-cache')
+                execute_command('docker compose -f docker-compose-integration.yml up -d')
                 sleep time: 30, unit: 'SECONDS'
-                executeCommand('docker exec -i ddd_forum_app npm run test:api')
+                execute_command('docker exec -i ddd_forum_app npm run test:api')
             }
             post {
                 success {
-                    executeCommand("""
+                    execute_command("""
                     docker cp "ddd_forum_app:/usr/src/ddd/integration_tests_artifacts" .
                     """)
                     publishHTML(target: [allowMissing         : false,
@@ -307,11 +309,11 @@ pipeline {
                                          reportDir            : 'integration_tests_artifacts/coverage',
                                          reportFiles          : 'index.html',
                                          reportName           : 'Integration Tests Coverage Report'])
-                    executeCommand('docker compose -f docker-compose-integration.yml down')
+                    execute_command('docker compose -f docker-compose-integration.yml down')
                     echo 'Integration tests succeeded!'
                 }
                 failure {
-                    executeCommand("""
+                    execute_command("""
                     docker cp "ddd_forum_app:/usr/src/ddd/integration_tests_artifacts" .
                     """)
                     publishHTML(target: [allowMissing         : false,
@@ -326,7 +328,7 @@ pipeline {
                                          reportDir            : 'integration_tests_artifacts/coverage',
                                          reportFiles          : 'index.html',
                                          reportName           : 'Integration Tests Coverage Report'])
-                    executeCommand('docker compose -f docker-compose-integration.yml down')
+                    execute_command('docker compose -f docker-compose-integration.yml down')
                     echo 'Integration tests failed!'
                 }
             }
@@ -339,7 +341,7 @@ pipeline {
                 stage('Generate tsdocs') {
                     steps {
                         echo 'Generating tsdocs...'
-                        executeCommand('npm run docs:tsdocs')
+                        execute_command('npm run docs:tsdocs')
 
                         echo 'Archiving tsdocs...'
                         archiveArtifacts 'tsdocs/**'
@@ -348,7 +350,7 @@ pipeline {
                 stage('Generate swagger') {
                     steps {
                         echo 'Generating swagger...'
-                        executeCommand('npm run docs:swagger')
+                        execute_command('npm run docs:swagger')
 
                         echo 'Archiving swagger...'
                         archiveArtifacts 'swagger_docs/**'
@@ -362,7 +364,7 @@ pipeline {
             }
             steps {
                 echo 'Generating pdf..'
-                executeCommand('npm run generate:pdf')
+                execute_command('npm run generate:pdf')
                 archiveArtifacts 'README.pdf'
             }
         }
@@ -372,7 +374,7 @@ pipeline {
             }
             steps {
                 echo 'Generating zip..'
-                executeCommand('npm run generate:submission-zip')
+                execute_command('npm run generate:submission-zip')
                 archiveArtifacts '2023-2024-MEI-ODSOFT-T016.zip'
             }
         }
@@ -380,25 +382,120 @@ pipeline {
             when {
                 expression { branch == "master" &&  rollback.action != "rollback"}
             }
-            steps {
-                echo 'Deploying...'
-                executeCommand("docker build . -t simaosantos1230212/ddd_forum:$BUILD")
-                executeCommand("docker tag simaosantos1230212/ddd_forum:$BUILD simaosantos1230212/ddd_forum:latest")
-                withCredentials([usernamePassword(credentialsId: "dockerhub", passwordVariable: 'PASSWORD', usernameVariable: 'USER')]) {
-                    executeCommand("echo $PASSWORD| docker login --username $USER --password-stdin")
-                    executeCommand("docker push simaosantos1230212/ddd_forum:$BUILD")
-                    executeCommand("docker push simaosantos1230212/ddd_forum:latest")
+            stages {
+                stage("Build docker image and find out production state") {
+                    parallel {
+                        stage("Build docker image") {
+                            steps {
+                                execute_command("docker build . -t simaosantos1230212/ddd_forum:$BUILD")
+                                execute_command("docker tag simaosantos1230212/ddd_forum:$BUILD simaosantos1230212/ddd_forum:latest")
+                                withCredentials([usernamePassword(credentialsId: "dockerhub", passwordVariable: 'PASSWORD', usernameVariable: 'USER')]) {
+                                    execute_command("echo $PASSWORD| docker login --username $USER --password-stdin")
+                                    execute_command("docker push simaosantos1230212/ddd_forum:$BUILD")
+                                    execute_command("docker push simaosantos1230212/ddd_forum:latest")
+                                }
+                            }
+                        }
+                        stage("Find out production state") {
+                            steps {
+                                find_which_prod_is_running()
+                            }
+                        }
+                    }
                 }
-                blue_green("latest")
+                stage("Start new containers") {
+                    parallel {
+                        stage('Start new app container') {
+                            steps {
+                                handle_new_prod_app("latest")
+                            }
+                        }
+                        stage('Start new db container') {
+                            steps {
+                                handle_new_prod_db()
+                            }
+                        }
+                    }
+                }
+                stage("Smoke tests and redirect traffic with nginx")  {
+                    steps {
+                        execute_command("docker exec -i $blue_green_state.newProd npm run test:smoke")
+                        execute_command("docker exec -d reverse_proxy sh /etc/nginx/switch_deploy.sh $blue_green_state.newProd")
+                    }
+                }
+                stage("Shutdown old containers") {
+                    parallel {
+                        stage('Shutdown old app container') {
+                            steps {
+                                stop_and_remove_container(blue_green_state.currentProd)
+                            }
+                        }
+                        stage('Shutdown old db container') {
+                            steps {
+                                stop_and_remove_container("ddd_forum_mysql_$blue_green_state.currentProd") 
+                            }
+                        }
+                    }
+                }
+            }
+            post {
+                failure {
+                    stop_and_remove_container(blue_green_state.newProd)
+                    stop_and_remove_container("ddd_forum_mysql_$blue_green_state.newProd")
+                }
             }
         }
         stage('Deployment - Rollback') {
             when {
                 expression { rollback.action == "rollback"}
             }
-            steps {
-                echo 'Rolling back to the last good state...'
-                blue_green(rollback.image)
+            stages {
+                stage("Find out production state") {
+                    steps {
+                        echo 'Rolling back deployment...'
+                        find_which_prod_is_running()
+                    }
+                }
+                stage("Start new containers") {
+                    parallel {
+                        stage('Start new app container') {
+                            steps {
+                                handle_new_prod_app(rollback.image)
+                            }
+                        }
+                        stage('Start new db container') {
+                            steps {
+                                handle_new_prod_db()
+                            }
+                        }
+                    }
+                }
+                stage("Smoke tests and redirect traffic with nginx")  {
+                    steps {
+                        execute_command("docker exec -i $blue_green_state.newProd npm run test:smoke")
+                        execute_command("docker exec -d reverse_proxy sh /etc/nginx/switch_deploy.sh $blue_green_state.newProd")
+                    }
+                }
+                stage("Shutdown old containers") {
+                    parallel {
+                        stage('Shutdown old app container') {
+                            steps {
+                                stop_and_remove_container(blue_green_state.currentProd)
+                            }
+                        }
+                        stage('Shutdown old db container') {
+                            steps {
+                                stop_and_remove_container("ddd_forum_mysql_$blue_green_state.currentProd") 
+                            }
+                        }
+                    }
+                }
+            }
+            post {
+                failure {
+                    stop_and_remove_container(blue_green_state.newProd)
+                    stop_and_remove_container("ddd_forum_mysql_$blue_green_state.newProd")
+                }
             }
         }
     }
