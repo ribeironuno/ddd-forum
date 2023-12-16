@@ -7,6 +7,7 @@ import { ITagsRepo } from "../../../repos/tagsRepo";
 import { TagName } from "../../../domain/tagName";
 import { Tag } from "../../../domain/tag";
 import { IMemberRepo } from "../../../repos/memberRepo";
+import {extractExtensionDefinitions} from "apollo-server-express";
 
 type Response = Either<
   CreateTagErrors.TagAlreadyExists | AppError.UnexpectedError | Result<any>,
@@ -42,6 +43,7 @@ export class CreateTag implements UseCase<CreateTagDTO, Promise<Response>> {
       await this.tagsRepo.save(tagOrError.getValue());
       return right(Result.ok<void>());
     } catch (err) {
+      console.log('error create tag backend' , err)
       return left(new AppError.UnexpectedError(err));
     }
   }

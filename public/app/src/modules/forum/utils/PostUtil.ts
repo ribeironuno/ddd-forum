@@ -39,6 +39,7 @@ export class PostUtil {
       type: dto.type,
       text: dto.text,
       link: dto.link,
+      tags: dto.tags,
       wasUpvotedByMe: dto.wasUpvotedByMe,
       wasDownvotedByMe: dto.wasDownvotedByMe
     }

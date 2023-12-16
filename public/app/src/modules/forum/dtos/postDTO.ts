@@ -14,5 +14,6 @@ export interface PostDTO {
   link: string;
   wasUpvotedByMe: boolean;
   wasDownvotedByMe: boolean;
+  tags:string;
 }
 

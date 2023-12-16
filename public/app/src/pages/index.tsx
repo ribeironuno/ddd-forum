@@ -16,6 +16,11 @@ import {User} from '../modules/users/models/user';
 import withLogoutHandling from '../modules/users/hocs/withLogoutHandling';
 import {ForumState} from '../modules/forum/redux/states';
 import withVoting from '../modules/forum/hocs/withVoting';
+import TagRow from "../modules/forum/components/tags/components/TagRow";
+import {TagModel} from "../modules/forum/models/TagModel";
+import {Comment} from "../modules/forum/models/Comment";
+import {SubmitButton} from "../shared/components/button";
+import {toast} from "react-toastify";
 
 interface IndexPageProps extends usersOperators.IUserOperators, forumOperators.IForumOperations {
     users: UsersState;
@@ -23,8 +28,13 @@ interface IndexPageProps extends usersOperators.IUserOperators, forumOperators.I
     location: any;
 }
 
+export type OtherFilters = 'ONE' | 'TWO';
+
 interface IndexPageState {
+    tagsChosen: TagModel[];
     activeFilter: PostFilterType;
+    filterPosts: Post[],
+    otherFilter: OtherFilters;
 }
 
 class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
@@ -32,12 +42,11 @@ class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
         super(props);
 
         this.state = {
-            activeFilter: 'POPULAR'
+            activeFilter: 'POPULAR',
+            tagsChosen: [],
+            filterPosts: [],
+            otherFilter: 'ONE'
         }
-    }
-
-    onClickJoinButton() {
-
     }
 
     setActiveFilter(filter: PostFilterType) {
@@ -47,13 +56,23 @@ class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
         })
     }
 
+    getTags() {
+        this.props.getTags();
+    }
+
+    getSearchedTags() {
+        return this.props.forum.tags;
+    }
+
+
     getPosts() {
         const activeFilter = this.state.activeFilter;
-
         if (activeFilter === 'NEW') {
             this.props.getRecentPosts();
-        } else {
+        } else if (activeFilter === 'POPULAR') {
             this.props.getPopularPosts();
+        } else {
+            this.props.getRecentPosts();
         }
     }
 
@@ -88,13 +107,113 @@ class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
         }
     }
 
+    postsHaveExactSameTags(array1: string[], array2: string[]): boolean {
+        if (array1.length !== array2.length) {
+            return false;
+        }
+        let count = 0
+        array1.forEach(elem => {
+            if (array2.includes(elem)) {
+                count++;
+            }
+        });
+        return count == array2.length
+    }
+
+    atLeastOneMatchByName(array1: string[], array2: string[]): boolean {
+        let count = 0
+        array1.forEach(elem => {
+            if (array2.includes(elem)) {
+                count++;
+            }
+        });
+        return count > 0
+    }
+
+    mergeAndFilterDuplicates(array1: Post[], array2: Post[]) {
+        const mergedArray = [...array1, ...array2];
+
+        const seenTags: any = {};
+
+        const uniqueArray: Post[] = mergedArray.reduce((result: Post[], post) => {
+            if (!seenTags[post.slug]) {
+                seenTags[post.slug] = true;
+                result.push(post);
+            }
+            return result;
+        }, []);
+
+        return uniqueArray;
+    };
+
+    doFilter() {
+        if (this.state.tagsChosen.length == 0) {
+            return toast.error(`Choose at least one tag! 🤠`, {
+                autoClose: 3000
+            })
+        }
+        let total = this.mergeAndFilterDuplicates(this.props.forum.popularPosts, this.props.forum.recentPosts);
+        let tmp: Post[] = []
+
+        const tagsStr = this.state.tagsChosen.map(t => t.tag);
+        console.log(tagsStr)
+        if (this.state.otherFilter == 'ONE') {
+            total.forEach(post => {
+                if (this.postsHaveExactSameTags(post.tags, tagsStr)) {
+                    tmp.push(post)
+                }
+            })
+        } else {
+            total.forEach(post => {
+                if (this.atLeastOneMatchByName(post.tags, tagsStr)) {
+                    tmp.push(post)
+                }
+            })
+        }
+        this.setState({
+            ...this.state,
+            ['filterPosts']: tmp
+        })
+    }
+
+    isChosen(tag: TagModel): boolean {
+        return this.state.tagsChosen.some((existingTag) => existingTag.tag === tag.tag);
+    }
+
+    addTag(tag: TagModel) {
+        const isTagAlreadyChosen = this.state.tagsChosen.some((chosenTag) => chosenTag.tag === tag.tag);
+
+        if (!isTagAlreadyChosen) {
+            this.setState((prevState) => ({
+                ...prevState,
+                tagsChosen: [...prevState.tagsChosen, tag],
+            }));
+        }
+    }
+
+    removeTag(tag: TagModel) {
+        this.setState((prevState) => ({
+            ...prevState,
+            tagsChosen: prevState.tagsChosen.filter((chosenTag) => chosenTag.tag !== tag.tag),
+        }));
+    }
+
     componentDidUpdate(prevProps: IndexPageProps, prevState: IndexPageState) {
         this.onFilterChanged(prevState)
+
     }
 
     componentDidMount() {
         this.setActiveFilterOnLoad();
         this.getPosts();
+        this.getTags()
+    }
+
+    handleCheckboxChange(type: OtherFilters) {
+        this.setState({
+            ...this.state,
+            ['otherFilter']: type
+        })
     }
 
     render() {
@@ -125,22 +244,124 @@ class IndexPage extends React.Component<IndexPageProps, IndexPageState> {
                     onClick={(filter) => this.setActiveFilter(filter)}
                 />
 
-                {this.getPostsFromActiveFilterGroup().map((p, i) => (
-                    <PostRow
-                        key={i}
-                        onUpvoteClicked={() => this.props.upvotePost(p.slug)}
-                        onDownvoteClicked={() => this.props.downvotePost(p.slug)}
-                        isLoggedIn={this.props.users.isAuthenticated}
-                        {...p}
-                    />
-                ))}
+                {/*OTHER FILTERS*/}
+                {this.state.activeFilter == "OTHER" &&
+                    <>
+                        <br/>
+                        <SubmitButton
+                            text="Search"
+                            onClick={() => this.doFilter()}
+                        />
+                        <br/>
+                        <h3>Choose the type of filter</h3>
+                        <br/>
 
+                        <div style={{display: 'flex', justifyContent: 'space-between'}}>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    checked={this.state.otherFilter == 'ONE'}
+                                    onChange={() => this.handleCheckboxChange('ONE')}
+                                />
+                                Exaclty combination/One specific tag
+                            </label>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    checked={this.state.otherFilter == 'TWO'}
+                                    onChange={() => this.handleCheckboxChange('TWO')}
+                                />
+                                At least one tag match
+                            </label>
+                        </div>
+
+                        <br/>
+                        <h3>Tags being search</h3>
+                        {this.state.tagsChosen.length == 0 ?
+                            <h6>Empty </h6>
+                            :
+                            <>
+                                {
+                                    this.state.tagsChosen.map((p, i) => (
+                                        <TagRow
+                                            key={p.tag}
+                                            selected={true}
+                                            text={p.tag}
+                                            onClick={() => {
+                                                this.removeTag(p)
+                                            }}/>
+                                    ))
+                                }</>
+                        }
+
+                        <h3>Total tags</h3>
+                        {this.state.tagsChosen.length == this.props.forum.tags.length ?
+                            <h4>Empty</h4>
+                            :
+                            <>
+                                <h6>Click to remove</h6>
+                                {this.getSearchedTags().map((p, i) => (
+                                    <>
+                                        {!this.isChosen(p) &&
+                                            <TagRow
+                                                key={p.tag}
+                                                selected={false}
+                                                text={p.tag}
+                                                onClick={() => {
+                                                    this.addTag(p)
+                                                }}/>
+                                        }
+                                    </>
+                                ))}
+                            </>
+
+                        }
+                    </>
+
+                }
+                {this.state.activeFilter !== "OTHER" &&
+                    <>
+                        {this.getPostsFromActiveFilterGroup().map((p, i) => (
+                            <PostRow
+                                key={i}
+                                onUpvoteClicked={() => this.props.upvotePost(p.slug)}
+                                onDownvoteClicked={() => this.props.downvotePost(p.slug)}
+                                isLoggedIn={this.props.users.isAuthenticated}
+                                {...p}
+                            />
+                        ))}
+                        <br/>
+                        <br/>
+                    </>
+                }
+
+                {this.state.activeFilter === "OTHER" &&
+                    <>
+                        <hr style={{margin: '20px 0', border: 'none', borderBottom: '4px solid #ccc'}}/>
+                        <h2>Results ({this.state.filterPosts.length})</h2>
+                        {this.state.filterPosts.length === 0 &&
+                            <h5>Without results</h5>
+                        }
+                        {this.state.filterPosts.length !== 0 && this.state.filterPosts.map((p, i) => (
+                            <PostRow
+                                key={i}
+                                onUpvoteClicked={() => this.props.upvotePost(p.slug)}
+                                onDownvoteClicked={() => this.props.downvotePost(p.slug)}
+                                isLoggedIn={this.props.users.isAuthenticated}
+                                {...p}
+                            />
+                        ))}
+                    </>
+                }
             </Layout>
         )
     }
 }
 
-function mapStateToProps({users, forum}: { users: UsersState, forum: ForumState }) {
+function mapStateToProps({users, forum}: {
+    users: UsersState,
+    forum: ForumState
+}) {
     return {
         users,
         forum

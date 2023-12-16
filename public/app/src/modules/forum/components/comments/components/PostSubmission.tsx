@@ -19,6 +19,10 @@ interface IPostSubmissionProps {
 
 const PostSubmission: React.FC<IPostSubmissionProps> = (props) => (
   <div className="post-submission">
+      <SubmitButton
+          onClick={() => props.onSubmit()}
+          text="Submit post"
+      />
     <h2>Title</h2>
     <TextInput 
       type="text" 
@@ -54,13 +58,6 @@ const PostSubmission: React.FC<IPostSubmissionProps> = (props) => (
         placeholder="Paste a link! Ex: https://example.com/cool-article"
       />
     </div>
-
-    <br/>
-
-    <SubmitButton
-      onClick={() => props.onSubmit()}
-      text="Submit post"
-    />
 
   </div>
 )

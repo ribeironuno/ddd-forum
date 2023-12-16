@@ -1,3 +1,4 @@
+
 import React from 'react';
 import {BrowserRouter as Router, Route} from "react-router-dom";
 import './App.sass';
@@ -9,21 +10,21 @@ import JoinPage from './pages/join';
 import AuthenticatedRoute from './shared/infra/router/AuthenticatedRoute';
 import SubmitPage from './pages/submit';
 import MemberPage from './pages/member';
-import Tags from './pages/tags';
+import TagManagement from "./pages/tag";
 
 const App: React.FC = () => {
-  return (
-    <Router>
-      <Route path="/" exact component={IndexPage} />
-      <Route path="/discuss/:slug" component={DiscussionPage}/>
-      <Route path="/comment/:commentId" component={CommentPage}/>
-      <Route path="/member/:username" component={MemberPage}/>
-      <AuthenticatedRoute path="/submit" component={SubmitPage}/>
-      <Route path="/join" component={JoinPage}/>
-      <Route path="/tags" component={Tags} /> 
-      <Route path="/login" component={LoginPage}/>
-    </Router>
-  );
+    return (
+        <Router>
+            <Route path="/" exact component={IndexPage}/>
+            <Route path="/discuss/:slug" component={DiscussionPage}/>
+            <Route path="/comment/:commentId" component={CommentPage}/>
+            <Route path="/member/:username" component={MemberPage}/>
+            <AuthenticatedRoute path="/submit" component={SubmitPage}/>
+            <Route path="/join" component={JoinPage}/>
+            <Route path="/login" component={LoginPage}/>
+            <AuthenticatedRoute path="/tags" component={TagManagement}/>
+        </Router>
+    );
 }
 
 export default App;

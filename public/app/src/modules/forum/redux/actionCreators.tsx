@@ -1,294 +1,407 @@
-
 import * as actions from "./actions";
-import { Post } from "../models/Post";
-import { Comment } from "../models/Comment";
+import {Post} from "../models/Post";
+import {Comment} from "../models/Comment";
+import {TagModel} from "../models/TagModel";
 
 
-export type ForumAction = { [key: string]: actions.ForumActionType | any };
+export type ForumAction = {
+    [key: string]: actions.ForumActionType | any
+};
 
-function submittingPost (): ForumAction {
-  return {
-    type: actions.SUBMITTING_POST
-  };
+function submittingPost(): ForumAction {
+    return {
+        type: actions.SUBMITTING_POST
+    };
 }
 
-function submittingPostSuccess (): ForumAction {
-  return {
-    type: actions.SUBMITTING_POST_SUCCESS
-  };
+function submittingPostSuccess(): ForumAction {
+    return {
+        type: actions.SUBMITTING_POST_SUCCESS
+    };
 }
 
-function submittingPostFailure (error: string): ForumAction & { error: string } {
-  return {
-    type: actions.SUBMITTING_POST_FAILURE,
-    error
-  };
+function submittingPostFailure(error: string): ForumAction & {
+    error: string
+} {
+    return {
+        type: actions.SUBMITTING_POST_FAILURE,
+        error
+    };
 }
 
-function getRecentPosts (): ForumAction {
-  return {
-    type: actions.GETTING_RECENT_POSTS
-  };
+////////////////////////////////////////// TAGS
+
+function createTag(): ForumAction {
+    return {
+        type: actions.CREATING_TAG
+    };
 }
 
-function getRecentPostsSuccess (posts: Post[]): ForumAction {
-  return {
-    type: actions.GETTING_RECENT_POSTS_SUCCESS,
-    posts
-  };
+function createTagSuccess(): ForumAction {
+    return {
+        type: actions.CREATING_TAG_SUCCESS,
+    };
 }
 
-function getRecentPostsFailure (error: string): ForumAction & { error: string } {
-  return {
-    type: actions.GETTING_RECENT_POSTS_FAILURE,
-    error
-  };
+function createTagFailure(error: string): ForumAction {
+    return {
+        type: actions.CREATING_TAG_FAILURE,
+        error
+    };
 }
 
-function gettingPostBySlug (): ForumAction {
-  return {
-    type: actions.GETTING_POST_BY_SLUG
-  }
+function associateTagToPost(): ForumAction {
+    return {
+        type: actions.GETTING_TAGS
+    };
 }
 
-function gettingPostBySlugSuccess (post: Post): ForumAction & { post: Post } {
-  return {
-    type: actions.GETTING_POST_BY_SLUG_SUCCESS,
-    post
-  }
+function associateTagToPostSuccess(): ForumAction {
+    return {
+        type: actions.GETTING_TAGS_SUCCESS,
+    };
 }
 
-function gettingPostBySlugFailure (error: string): ForumAction & { error: string} {
-  return {
-    type: actions.GETTING_POST_BY_SLUG_FAILURE,
-    error
-  }
+function associateTagToPostFailure(error: string): ForumAction {
+    return {
+        type: actions.GETTING_TAGS_FAILURE,
+        error
+    };
 }
 
-function creatingReplyToPost (): ForumAction {
-  return {
-    type: actions.CREATING_REPLY_TO_POST
-  }
+function getTags(): ForumAction {
+    return {
+        type: actions.GETTING_TAGS
+    };
 }
 
-function creatingReplyToPostSuccess (): ForumAction {
-  return {
-    type: actions.CREATING_REPLY_TO_POST_SUCCESS
-  }
+function getTagsSuccess(tags: TagModel[]): ForumAction {
+    return {
+        type: actions.GETTING_TAGS_SUCCESS,
+        tags
+    };
 }
 
-function creatingReplyToPostFailure (error: string): ForumAction {
-  return {
-    type: actions.CREATING_REPLY_TO_POST_FAILURE,
-    error
-  }
+function getTagsFailure(error: string): ForumAction {
+    return {
+        type: actions.GETTING_TAGS_FAILURE,
+        error
+    };
 }
 
-function gettingComments (): ForumAction {
-  return {
-    type: actions.GETTING_COMMENTS
-  }
+function deleteTag(): ForumAction {
+    return {
+        type: actions.DELETING_TAG
+    };
 }
 
-function gettingCommentsSuccess (comments: Comment[]): ForumAction {
-  return {
-    type: actions.GETTING_COMMENTS_SUCCESS,
-    comments
-  }
+function deleteTagSuccess(): ForumAction {
+    return {
+        type: actions.DELETING_TAG_SUCCESS,
+    };
 }
 
-function gettingCommentsFailure (error: string): ForumAction {
-  return {
-    type: actions.GETTING_COMMENTS_FAILURE,
-    error
-  }
+function deleteTagFailure(error: string): ForumAction {
+    return {
+        type: actions.DELETING_TAG_SUCCESS,
+        error
+    };
 }
 
-function getPopularPosts (): ForumAction {
-  return {
-    type: actions.GETTING_POPULAR_POSTS
-  };
+////////////////////////////////////////// TAGS
+
+function getRecentPosts(): ForumAction {
+    return {
+        type: actions.GETTING_RECENT_POSTS
+    };
 }
 
-function getPopularPostsSuccess (posts: Post[]): ForumAction {
-  return {
-    type: actions.GETTING_POPULAR_POSTS_SUCCESS,
-    posts
-  };
+function getRecentPostsSuccess(posts: Post[]): ForumAction {
+    return {
+        type: actions.GETTING_RECENT_POSTS_SUCCESS,
+        posts
+    };
 }
 
-function getPopularPostsFailure (error: string): ForumAction & { error: string } {
-  return {
-    type: actions.GETTING_POPULAR_POSTS_FAILURE,
-    error
-  };
+function getRecentPostsFailure(error: string): ForumAction & {
+    error: string
+} {
+    return {
+        type: actions.GETTING_RECENT_POSTS_FAILURE,
+        error
+    };
 }
 
-function gettingCommentByCommentId (): ForumAction {
-  return {
-    type: actions.GETTING_COMMENT_BY_COMMENT_ID
-  };
+function gettingPostBySlug(): ForumAction {
+    return {
+        type: actions.GETTING_POST_BY_SLUG
+    }
 }
 
-function gettingCommentByCommentIdSuccess (comment: Comment): ForumAction {
-  return {
-    type: actions.GETTING_COMMENT_BY_COMMENT_ID_SUCCESS,
-    comment
-  };
+function gettingPostBySlugSuccess(post: Post): ForumAction & {
+    post: Post
+} {
+    return {
+        type: actions.GETTING_POST_BY_SLUG_SUCCESS,
+        post
+    }
 }
 
-function gettingCommentByCommentIdFailure (error: string): ForumAction {
-  return {
-    type: actions.GETTING_COMMENT_BY_COMMENT_ID_FAILURE,
-    error
-  };
+function gettingPostBySlugFailure(error: string): ForumAction & {
+    error: string
+} {
+    return {
+        type: actions.GETTING_POST_BY_SLUG_FAILURE,
+        error
+    }
 }
 
-function creatingReplyToComment (): ForumAction {
-  return {
-    type: actions.CREATING_REPLY_TO_COMMENT
-  }
+function creatingReplyToPost(): ForumAction {
+    return {
+        type: actions.CREATING_REPLY_TO_POST
+    }
 }
 
-function creatingReplyToCommentSuccess (): ForumAction {
-  return {
-    type: actions.CREATING_REPLY_TO_COMMENT_SUCCESS
-  }
+function creatingReplyToPostSuccess(): ForumAction {
+    return {
+        type: actions.CREATING_REPLY_TO_POST_SUCCESS
+    }
 }
 
-function creatingReplyToCommentFailure (error: string): ForumAction {
-  return {
-    type: actions.CREATING_REPLY_TO_COMMENT_FAILURE,
-    error
-  }
+function creatingReplyToPostFailure(error: string): ForumAction {
+    return {
+        type: actions.CREATING_REPLY_TO_POST_FAILURE,
+        error
+    }
 }
 
-function upvotingPost (): ForumAction {
-  return {
-    type: actions.UPVOTING_POST
-  }
+function gettingComments(): ForumAction {
+    return {
+        type: actions.GETTING_COMMENTS
+    }
 }
 
-function upvotingPostSuccess (postSlug: string): ForumAction {
-  return {
-    type: actions.UPVOTING_POST_SUCCESS,
-    postSlug
-  }
+function gettingCommentsSuccess(comments: Comment[]): ForumAction {
+    return {
+        type: actions.GETTING_COMMENTS_SUCCESS,
+        comments
+    }
 }
 
-function upvotingPostFailure (error: string): ForumAction {
-  return {
-    type: actions.UPVOTING_POST_FAILURE,
-    error
-  }
+function gettingCommentsFailure(error: string): ForumAction {
+    return {
+        type: actions.GETTING_COMMENTS_FAILURE,
+        error
+    }
 }
 
-function downvotingPost (): ForumAction {
-  return {
-    type: actions.DOWNVOTING_POST
-  }
+function getPopularPosts(): ForumAction {
+    return {
+        type: actions.GETTING_POPULAR_POSTS
+    };
 }
 
-function downvotingPostSuccess (postSlug: string): ForumAction {
-  return {
-    type: actions.DOWNVOTING_POST_SUCCESS,
-    postSlug
-  }
+function getPopularPostsSuccess(posts: Post[]): ForumAction {
+    return {
+        type: actions.GETTING_POPULAR_POSTS_SUCCESS,
+        posts
+    };
 }
 
-function downvotingPostFailure (error: string): ForumAction {
-  return {
-    type: actions.DOWNVOTING_POST_FAILURE,
-    error
-  }
+function getPopularPostsFailure(error: string): ForumAction & {
+    error: string
+} {
+    return {
+        type: actions.GETTING_POPULAR_POSTS_FAILURE,
+        error
+    };
 }
 
-function upvotingComment (): ForumAction {
-  return {
-    type: actions.UPVOTING_COMMENT
-  }
+function gettingCommentByCommentId(): ForumAction {
+    return {
+        type: actions.GETTING_COMMENT_BY_COMMENT_ID
+    };
 }
 
-function upvotingCommentSuccess (commentId: string): ForumAction {
-  return {
-    type: actions.UPVOTING_COMMENT_SUCCESS,
-    commentId
-  }
+function gettingCommentByCommentIdSuccess(comment: Comment): ForumAction {
+    return {
+        type: actions.GETTING_COMMENT_BY_COMMENT_ID_SUCCESS,
+        comment
+    };
 }
 
-function upvotingCommentFailure (error: string): ForumAction {
-  return {
-    type: actions.UPVOTING_COMMENT_FAILURE,
-    error
-  }
+function gettingCommentByCommentIdFailure(error: string): ForumAction {
+    return {
+        type: actions.GETTING_COMMENT_BY_COMMENT_ID_FAILURE,
+        error
+    };
 }
 
-function downvotingComment (): ForumAction {
-  return {
-    type: actions.DOWNVOTING_COMMENT
-  }
+function creatingReplyToComment(): ForumAction {
+    return {
+        type: actions.CREATING_REPLY_TO_COMMENT
+    }
 }
 
-function downvotingCommentSuccess (commentId: string): ForumAction {
-  return {
-    type: actions.DOWNVOTING_COMMENT_SUCCESS,
-    commentId
-  }
+function creatingReplyToCommentSuccess(): ForumAction {
+    return {
+        type: actions.CREATING_REPLY_TO_COMMENT_SUCCESS
+    }
 }
 
-function downvotingCommentFailure (error: string): ForumAction {
-  return {
-    type: actions.DOWNVOTING_COMMENT_FAILURE,
-    error
-  }
+function creatingReplyToCommentFailure(error: string): ForumAction {
+    return {
+        type: actions.CREATING_REPLY_TO_COMMENT_FAILURE,
+        error
+    }
+}
+
+function upvotingPost(): ForumAction {
+    return {
+        type: actions.UPVOTING_POST
+    }
+}
+
+function upvotingPostSuccess(postSlug: string): ForumAction {
+    return {
+        type: actions.UPVOTING_POST_SUCCESS,
+        postSlug
+    }
+}
+
+function upvotingPostFailure(error: string): ForumAction {
+    return {
+        type: actions.UPVOTING_POST_FAILURE,
+        error
+    }
+}
+
+function downvotingPost(): ForumAction {
+    return {
+        type: actions.DOWNVOTING_POST
+    }
+}
+
+function downvotingPostSuccess(postSlug: string): ForumAction {
+    return {
+        type: actions.DOWNVOTING_POST_SUCCESS,
+        postSlug
+    }
+}
+
+function downvotingPostFailure(error: string): ForumAction {
+    return {
+        type: actions.DOWNVOTING_POST_FAILURE,
+        error
+    }
+}
+
+function upvotingComment(): ForumAction {
+    return {
+        type: actions.UPVOTING_COMMENT
+    }
+}
+
+function upvotingCommentSuccess(commentId: string): ForumAction {
+    return {
+        type: actions.UPVOTING_COMMENT_SUCCESS,
+        commentId
+    }
+}
+
+function upvotingCommentFailure(error: string): ForumAction {
+    return {
+        type: actions.UPVOTING_COMMENT_FAILURE,
+        error
+    }
+}
+
+function downvotingComment(): ForumAction {
+    return {
+        type: actions.DOWNVOTING_COMMENT
+    }
+}
+
+function downvotingCommentSuccess(commentId: string): ForumAction {
+    return {
+        type: actions.DOWNVOTING_COMMENT_SUCCESS,
+        commentId
+    }
+}
+
+function downvotingCommentFailure(error: string): ForumAction {
+    return {
+        type: actions.DOWNVOTING_COMMENT_FAILURE,
+        error
+    }
 }
 
 export {
-  submittingPost,
-  submittingPostSuccess,
-  submittingPostFailure,
+    submittingPost,
+    submittingPostSuccess,
+    submittingPostFailure,
 
-  getRecentPosts,
-  getRecentPostsSuccess,
-  getRecentPostsFailure,
+    //TAGS
 
-  gettingPostBySlug,
-  gettingPostBySlugSuccess,
-  gettingPostBySlugFailure,
+    createTag,
+    createTagSuccess,
+    createTagFailure,
 
-  creatingReplyToPost,
-  creatingReplyToPostSuccess,
-  creatingReplyToPostFailure,
+    getTags,
+    getTagsSuccess,
+    getTagsFailure,
 
-  gettingComments,
-  gettingCommentsSuccess,
-  gettingCommentsFailure,
+    deleteTag,
+    deleteTagSuccess,
+    deleteTagFailure,
 
-  getPopularPosts,
-  getPopularPostsSuccess,
-  getPopularPostsFailure,
+    associateTagToPost,
+    associateTagToPostSuccess,
+    associateTagToPostFailure,
 
-  gettingCommentByCommentId,
-  gettingCommentByCommentIdSuccess,
-  gettingCommentByCommentIdFailure,
+    /////
 
-  creatingReplyToComment,
-  creatingReplyToCommentSuccess,
-  creatingReplyToCommentFailure,
+    getRecentPosts,
+    getRecentPostsSuccess,
+    getRecentPostsFailure,
 
-  upvotingPost,
-  upvotingPostSuccess,
-  upvotingPostFailure,
+    gettingPostBySlug,
+    gettingPostBySlugSuccess,
+    gettingPostBySlugFailure,
 
-  downvotingPost,
-  downvotingPostSuccess,
-  downvotingPostFailure,
+    creatingReplyToPost,
+    creatingReplyToPostSuccess,
+    creatingReplyToPostFailure,
 
-  upvotingComment,
-  upvotingCommentSuccess,
-  upvotingCommentFailure,
+    gettingComments,
+    gettingCommentsSuccess,
+    gettingCommentsFailure,
 
-  downvotingComment,
-  downvotingCommentSuccess,
-  downvotingCommentFailure
+    getPopularPosts,
+    getPopularPostsSuccess,
+    getPopularPostsFailure,
+
+    gettingCommentByCommentId,
+    gettingCommentByCommentIdSuccess,
+    gettingCommentByCommentIdFailure,
+
+    creatingReplyToComment,
+    creatingReplyToCommentSuccess,
+    creatingReplyToCommentFailure,
+
+    upvotingPost,
+    upvotingPostSuccess,
+    upvotingPostFailure,
+
+    downvotingPost,
+    downvotingPostSuccess,
+    downvotingPostFailure,
+
+    upvotingComment,
+    upvotingCommentSuccess,
+    upvotingCommentFailure,
+
+    downvotingComment,
+    downvotingCommentSuccess,
+    downvotingCommentFailure
 }

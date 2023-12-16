@@ -11,5 +11,6 @@ export interface CommentDTO {
   childComments: CommentDTO[];
   postTitle: string;
   points: number;
+  tags?: string[]
 }
 

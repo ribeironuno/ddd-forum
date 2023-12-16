@@ -27,7 +27,6 @@ import withVoting from '../modules/forum/hocs/withVoting';
 interface CommentState {
   newCommentText: string;
   commentFetched: boolean;
-
 }
 
 interface CommentPageProps extends usersOperators.IUserOperators, forumOperators.IForumOperations {
