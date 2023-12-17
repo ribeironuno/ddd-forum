@@ -745,16 +745,24 @@ in the pipeline, we just needed to add the command ```stryker run``` and publish
 
 ## X Documentation and Database
 
-> Nuno Ribeiro (1230201) was the student responsible for this specific concern.
+> Author: 1230201@isep.ipp.pt (Nuno Dinis Gonçalves Ribeiro)
 
-### X.1 Swagger documentation
+### X.1 Pipeline design
+
+![img](./images/pipeline-2.2.png)
+
+For this step, it involves the generation of documentation, the creation of a PDF, and the preparation of a submission ZIP file. This sequence was chosen to prioritize code generation initially. The subsequent steps involve generating other files, with each step depending on the completion of the previous one.
+
+In this process, it would be beneficial to implement a mechanism for tracking documentation changes. This would help avoid unnecessary and repetitive regeneration of documentation, optimizing the workflow, but that was not implemented.
+
+### X.2 Swagger documentation
 
 API documentation is essential to ensure that anyone utilizing the API has access to fundamental information. This
 empowers frontend teams, and others backend teams to operate independently of the API development team. In this case is
 essential to produce it on the process of CI/CD to guarantee that the project walks together with updated documentation
 in the workspace of pipeline and in the artifacts.
 
-#### X.1.1 Tool chosen
+#### X.2.1 Tool chosen
 
 After reviewing different tools, the final decision came down to choosing between [Swagger](https://swagger.io/)
 and [API Extractor](https://api-extractor.com/).
@@ -766,7 +774,7 @@ descriptive and textual presentation using markdown, which might not be as intui
 
 Another practical aspect favoring Swagger is its use of the [OpenAPI specification](https://swagger.io/specification/).
 This allows the generation of a JSON file that can be easily used in various tools for visualizing the API documentation
-and automating create requests in order to test these endpoints. This interoperability with different tools adds to the
+and automating create requests in order to test this endpoints. This interoperability with different tools adds to the
 convenience and practicality of using Swagger.
 
 Exists more options, for instance, [Stoplight](https://stoplight.io/demo), that take a generic web approach to API
@@ -775,7 +783,7 @@ that create a UI that makes it possible to visualize the API documentation and a
 it's important to note that they are focused on the visualization, so exists an absence of SDKs for code generation, so
 doesn't fit in this case.
 
-#### X.1.2 Introduction
+#### X.2.2 Introduction
 
 The goal is to generate comprehensive documentation for both schemas and endpoints using the standard OpenAPI
 specification. On the models, we provide detailed information about the schemas, adhering to OpenAPI standards. On the
@@ -784,12 +792,12 @@ other hand, in the endpoints, we incorporate comment specifications to the REST 
 > For the swagger purpose it was documented the schemas and the endpoints related to the User aggregate and of the new
 > functionalities developed.
 
-#### X.1.3 Dependencies
+#### X.2.3 Dependencies
 
 In order to fulfill the task, the following dependencies have been added to the project.
 
 ```json
-    "swagger-jsdoc": "^6.2.8",
+"swagger-jsdoc": "^6.2.8",
 "swagger-ui-express": "^5.0.0",
 ```
 
@@ -799,7 +807,7 @@ creating the definitions of endpoints and schemas. In the other hand,
 the [swagger-ui-express](https://www.npmjs.com/package/swagger-ui-express) leverages this JSON file to generate and
 expose the UI.
 
-#### X.1.4 Swagger object
+#### X.2.4 Swagger object
 
 It's fundamental to write a [Swagger object](https://swagger.io/specification/v2/#swagger-object) that will describe the
 definition of the documentation where has the name of `swagger-config.json`, and the important aspects of the document
@@ -837,9 +845,10 @@ described before.
   "components": {
     "securitySchemes": {
       "bearerAuth": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Token without Bearer prefix"
       }
     },
     "schemas": {
@@ -854,7 +863,7 @@ described before.
 }
 ```
 
-#### X.1.5 OpenAPI comments specification
+#### X.2.5 OpenAPI comments specification
 
 In the provided code snippet, it's possible to observe a detailed specification for a Data Transfer Object (DTO). This
 specification outlines the schema of the DTO, highlighting the variables of the model along with their corresponding
@@ -938,7 +947,7 @@ userRouter.post('/',
 );
 ```
 
-#### X.1.6 Practical rational of generation of swagger docs
+#### X.2.6 Practical rational of generation of swagger docs
 
 **Generation of output file**
 
@@ -949,17 +958,17 @@ similar to [Stoplight](https://stoplight.io/demo), as it was cited before.
 
 In both situations is necessary the use of the swagger configuration file, and for that reason it was created a literal
 JSON file called `swagger_config.json`, as it was shown before, that serves both purposes and avoid redundancy, because
-in another way we would need to use an object inside the app and another, like it was done in the first place, but after
+in another way we would need to use a object inside the app and another, like it was done in the first place, but after
 a refactor now it's more maintainable having a single point of change.
 
 However, exists a minor difference between both, because we need to say the servers where the swagger must do the
-request. When exposing in the app we can simply say that the server it will be the same as is hosted, like is being
+request. When exposing in the app we can simple say that the server it will be the same as is hosted, like is being
 done, but on the JSON is necessary to explicit set the array `server []` in the output JSON.
 
 The tasks that generates the swagger JSON output was created on the `package.json`, and are describes bellow:
 
 ```json
-    "docs:swagger": "npx swagger-jsdoc -d swagger_config.json ./src/**/**.ts ./src/modules/users/infra/http/routes/index.ts -o ./swagger_output.json && node add_servers_to_swagger.mjs",
+    "docs:swagger": "npx swagger-jsdoc -d swagger_config.json ./src/**/**.ts -o ./swagger_output.json && ts-node buildtools_scripts/add_servers_to_swagger.ts",
 ```
 
 Where uses the `npx swagger-jsdoc` to generate the output files taking in consideration the swagger configuration
@@ -1012,7 +1021,7 @@ const swaggerOptionsFinal: swaggerJson.Options = {
 v1Router.use('/swagger-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
 ```
 
-#### X.1.7 Pipeline
+#### X.2.7 Pipeline
 
 The Swagger task is set to run following the successful execution of code quality analysis, unit tests, and integration
 tests. This decision is based on the rationale that we aim to document only fully functional and operational versions.
@@ -1044,7 +1053,7 @@ stage('Documentation') {
 }
 ```
 
-### X.2 TSDoc documentation
+### X.3 TSDoc documentation
 
 TSDoc is a way of standardizing TypeScript documentation, so that all documentation-generating tools have a standard and
 there is uniformity between tools.
@@ -1077,7 +1086,7 @@ UniqueEntityID
 }
 ```
 
-#### X.2.1 Task
+#### X.3.1 Task
 
 For this task it was necessary the [TypeDoc dependency](https://www.npmjs.com/package/typedoc), what is described in the
 code bellow.
@@ -1110,7 +1119,7 @@ For the execution of the task it's necessary to create the `typedoc.json` file t
 This file marks the output directity wiht `out`, excludes the test files,and the entry point files with `excludes`. The
 others two fields describes the title and the theme to be used.
 
-#### X.2.1 Pipeline
+#### X.3.1 Pipeline
 
 In the code below, it's possible to observe the pipeline referencing the generation and publication of TSDoc, similar to
 what was demonstrated in the Swagger section. Both tasks run in parallel because they serve the same purpose, allowing
@@ -1134,12 +1143,7 @@ stage('Documentation') {
                 archiveArtifacts 'tsdocs/**'
 
                 echo 'Publishing tsdocs...'
-                publishHTML(target: [allowMissing         : false,
-                                     alwaysLinkToLastBuild: true,
-                                     keepAll              : true,
-                                     reportDir            : 'tsdocs/',
-                                     reportFiles          : 'index.html',
-                                     reportName           : 'TSDoc Report'])
+                publish_html('tsdocs/', 'index.html', 'TSDocs Report')
             }
         }
         stage('Generate swagger') {
@@ -1159,9 +1163,9 @@ extracted from the `package.json`.
 ```json
 . . .
 "husky": {
-"hooks": {
-"pre-commit": "npm run build && && npm run docs:tsdocs && npm run docs:swagger && git add tsdocs && git add swagger_docs",
-"pre-push": "npm run build "
+  "hooks": {
+    "pre-commit": "npm run build && && npm run docs:tsdocs && npm run docs:swagger && git add tsdocs && git add swagger_docs",
+    "pre-push": "npm run build "
 }
 },
 . . .
@@ -1175,7 +1179,7 @@ repository.
 
 > Note: This strategy was not implemented and the ts-doc and swagger files could have outdated versions.
 
-### X.3 Generate the Report PDF
+### X.4 Generate the Report PDF
 
 To achieve the goal of generating documentation, the [markdown-pdf](https://www.npmjs.com/package/markdown-pdf)
 dependency was utilized. It was incorporated into the project by adding the following entry in the `package.json` file:
@@ -1218,7 +1222,7 @@ script will pass the README.md file directly, as it's shown:
     "generate:pdf": "ts-node buildtools_scripts/generate-pdf.ts README.md",
 ```
 
-#### X.3.1 Pipeline
+#### X.4.1 Pipeline
 
 In order to run the task in the pipeline it was created a stage as is shown in the code snippet bellow. Where it runs
 the npm task and archives the generated pdf on Jenkins.
@@ -1236,7 +1240,7 @@ stage('Generate pdf') {
 }
 ```
 
-### X.4 Generate the submission zip file
+### X.5 Generate the submission zip file
 
 The strategy used to generate the zip is similar to that used to generate the pdf, in the sense that a dedicated script
 has been crafted to execute the necessary operations, and this script will subsequently be invoked from npm tasks.
@@ -1263,6 +1267,10 @@ try {
     zip.addLocalFile("./JenkinsFile", "");
     zip.addLocalFolder("./swagger_docs/", "swagger-docs");
     zip.addLocalFolder("./tsdocs/", "tsdocs");
+    zip.addLocalFolder("./integration_tests_artifacts/", "integration_tests_artifacts");
+    zip.addLocalFolder("./code_quality_artifacts/", "code_quality_artifacts");
+    zip.addLocalFolder("./unit_tests_artifacts/", "unit_tests_artifacts");
+    zip.addLocalFolder("./dist/", "dist");
     try {
         zip.addLocalFile("/self-assessment-g016.pdf", "");
     } catch (e) {
@@ -1282,22 +1290,128 @@ bellow:
     "generate:submission-zip": "ts-node buildtools_scripts/generate_submission_zip.ts"
 ```
 
-#### X.4.1 Pipeline
+#### X.5.1 Pipeline
 
 With the creation of the npm task, in the pipeline what is necessary to do is to call that task and archive the zip.
 
 ```groovy
 stage('Generate zip') {
-    when {
-        expression { branch != "null" }
-    }
-    steps {
-        echo 'Generating zip..'
-        bat 'npm run generate:submission-zip'
-        archiveArtifacts '2023-2024-MEI-ODSOFT-T016.zip'
-    }
-}
+          when {
+              expression { branch != "null" && rollback.action != "rollback" }
+          }
+          steps {
+              echo 'Generating zip..'
+              execute_command('npm run generate:submission-zip')
+              archiveArtifacts "$submission_zip_name"
+          }
+      }
 ```
+
+## Production SGBD
+
+The aim is to create a mechanism that makes it possible to have a production database that is independent and isolated from the application. In this sense, the application should no longer be responsible for configuring or initializing the database, as this is the responsibility of other parties, so the application in production mode will only connect to this database.
+
+For this solution, the docker-compose strategy was used, in which there are three components that form part of the database. One will be MySQL to act as the main DBMS and the other Redis To complement this, there is also a visualization tool
+
+One key step involved changing the tags of both databases (MySQL and Redis) to specific versions. For Redis, a tag was selected without stringent criteria. However, for MySQL, a shift to an older tag was necessary, as the authentication method used in versions greater than 8 is deprecated. The choice of fixed tags is advantageous for maintaining control over surprise factors, managing migrations, and ensuring system stability.
+
+### Docker-compose file
+
+Here is the code snippet from the Docker Compose file, illustrating the three necessary services: both databases and the visualization tool.
+
+```yml
+  ddd_forum_mysql_prod_1:
+    image: mysql:5.6.48
+    container_name: ddd_forum_mysql_prod_1
+    networks:
+      - ddd_forum_network
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpwd
+      - MYSQL_DATABASE=${DDD_FORUM_DB_PROD_DB_NAME}
+      - MYSQL_USER=${DDD_FORUM_DB_USER}
+      - MYSQL_PASSWORD=${DDD_FORUM_DB_PASS}
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: always
+
+  ddd_forum_redis:
+    image: redis:6.0.15
+    container_name: ddd_forum_redis
+    networks:
+      - ddd_forum_network
+    ports:
+      - "6379:6379"
+    restart: always
+
+  dbgate:
+    image: dbgate/dbgate
+    container_name: ddd_forum_dbgate_prod
+    restart: always
+    networks:
+      - ddd_forum_network
+    ports:
+      - 9000:3000
+    volumes:
+      - dbgate-data:/root/.dbgate
+    environment:
+      CONNECTIONS: con1
+
+      LABEL_con1: MySql
+      SERVER_con1: reverse_proxy
+      USER_con1: ${DDD_FORUM_DB_USER}
+      PASSWORD_con1: ${DDD_FORUM_DB_PASS}
+      PORT_con1: 82
+      DATABASE_con1: ${DDD_FORUM_DB_PROD_DB_NAME}
+      ENGINE_con1: mysql@dbgate-plugin-mysql
+
+```
+
+For MySQL, the strategy involved creating a script containing the primary schema and executing it during the database initialization. This approach eliminates the need for a dependency on Sequelize, the process is handled 'natively'. To achieve this, it is necessary to copy the script to the docker-entrypoint-initdb.d directory, where it will run during startup. Above is a part of that script.
+
+```sql
+CREATE TABLE IF NOT EXISTS member
+(
+    member_id      char(36) COLLATE latin1_bin        NOT NULL,
+    member_base_id char(36) COLLATE latin1_bin        NOT NULL,
+    reputation     int      DEFAULT 0                 NOT NULL,
+    created_at     datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at     datetime DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (member_id, member_base_id),
+    CONSTRAINT member_ibfk_1
+        FOREIGN KEY (member_base_id) REFERENCES base_user (base_user_id)
+            ON UPDATE CASCADE ON DELETE CASCADE
+);
+```
+
+In order to start this container, is necessary to run the following commnad in the same folder:
+```ts
+docker-compose -f ,/docker-compose-prod.yml up -d
+```
+
+### Alternatives
+
+The SGBD strategy could be use a cloud provider, like [Azure]() where we could user a remote database that is maintain by others entities. We could also use a virtual machine.
+
+
+### Visualization tool
+The visualization tool of choice is [DBGate](https://dbgate.org/), a database client solution capable of connecting to the database on startup through environment variables using Docker compose, simplifying the connection process. Additionally, there's an option to connect via the web to any database when environment variables are null. To optimize connection time for this scenario, specific environment configurations were dedicated. It's worth noting that securing the associated port is currently pending.
+
+As evident in the docker-compose.yml, DBGate will connect to the reverse proxy due to the existence of two databases. Consequently, the reverse proxy will redirect to the specific database
+
+
+#### Usage
+
+This is being expose on the port 9000,  So accessing the endpoint we will see the UI. Inside of this exists the database and the tables.
+
+
+![img](./images/dbgate-ui.png)
+
+We can:
+- Generate the diagram clicking: right click in database -> show diagram.
+- Add rows -> double left click in a table -> click new row -> new row.
+- Delete table -> right click in table -> drop table
 
 ## X. Continuous Deployment (Concern 2.6)
 
