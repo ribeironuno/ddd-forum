@@ -219,6 +219,76 @@ Stop the backend by hitting Ctrl+C in the terminal where the backend is running.
 
 # REPORT GROUP 16
 
+## X. Branching model
+
+**Git flow** is a Git branching model that involves the use of multiple branches with very specific roles assigned. On the **Master** branch, each commit has a tag with a version number that represents an official release. The **Develop** branch works as an integration branch for new features; it's important to note that new features should never interact directly with **Master**. Whenever a new feature is to be created, a new **Feature** branch must be created from the **Develop** branch, and once it is finished it must be merged back to the **Develop** branch. When the **Develop** branch has enough features for a release, a **Release** branch must be created where changes related to bug fixes, documentation, and other release-oriented tasks should be committed. Once it's ready to ship, the **Release** branch gets merged into master and tagged with a version number. **HotFix** branches as the name suggests are forked from the **Master** branch to quickly patch production releases. As soon as the fix is complete, it should be merged into both **Master** and **Develop**.
+
+![Branching model](./images/branching-model.png)
+
+### X.1. Branch naming
+
+A git branch name should start with a category:
+
+- **feature** (forked from **dev** → merged into **dev**)
+- **bugfix** (forked from **dev** → merged into **dev**)
+- **hotfix** (forked from **master** → merged into **master** and **dev**)
+- **codequality** (forked from **dev** → merged into **dev**)
+- **buildtools** (forked from **dev** → merged into **dev**)
+- **pipeline** (forked from **dev** → merged into **dev**)
+- **docs** (forked from **dev** → merged into **dev**)
+- **report** (forked from **dev** → merged into **dev**)
+
+... followed by the issue and a short description as shown in the example below:
+
+**feature/#12/popular_posts_listing**
+
+The next branches doesn't follow the chosen branch naming.
+
+- **release** (forked from **dev** → merged into **master** and **dev**)
+- **dev** (forked from **master** → merged into **master**)
+- **master**
+
+### X.2. Keeping the branch history clean
+
+Let's imagine the following scenario where the work from **feature** branch must be merged into **dev**.
+
+**Note:** in the following images, `main` represents our `master` branch.
+
+![Branching tree 1](./images/branching-tree1.png)
+
+If the merge from **feature** into **dev** is not fast-forward, which means that there are conflicts, a new merge commit will be created on the **dev** branch acting as a node to connect the two branches. Assuming that this can happen n times through the development, the **dev** branch history can become a little "messy". The next image shows a three-way merge from branch **feature** into branch **dev**. The merge commit is shown in blue.
+
+![Branching tree 2](./images/branching-tree2.png)
+
+Avoiding three-way merges can be done with the help of git rebase. When rebasing branch **dev** into **feature** means that we want to shift the begining of the **feature** branch to the tip of the **dev** branch. With this, we are rewriting the history of our **feature** branch. This must be only performed on a non-shared branch.
+When doing this, we are forcing the fast-forward merge.
+
+`git checkout feature`
+
+`git rebase dev`
+
+(Solve conflits)
+
+`git add .`
+
+`git rebase --continue`
+
+The last commands output a result, as shown in the next image.
+
+![Branching tree 3](./images/branching-tree3.png)
+
+After performing a `git merge feature` (assuming that the current checked out branch is **dev**), merging
+**feature** into **dev** will result on a fast-forward merge as shown on the next figure.
+
+![Branching tree 4](./images/branching-tree4.png)
+
+### X.3. Commits messages rules
+
+The commits messages must start with #<issue_number> followed by a specific and understandable message for what the commit 
+has and what was the work done in it. For example:
+
+**#12 Feature - Listing popular posts complete**
+
 ## X. Code Quality and Integration Tests
 
 > Rui Neto (1230211) was the student responsible for this specific concern.
