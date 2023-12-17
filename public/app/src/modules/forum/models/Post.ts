@@ -14,7 +14,7 @@ export interface Post {
     link: string;
     wasUpvotedByMe: boolean;
     wasDownvotedByMe: boolean;
-    tags?: string[]
+    tags: string[]
 }
 
 

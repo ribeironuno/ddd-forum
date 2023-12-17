@@ -9,6 +9,7 @@ interface PostRowProps {
 const TagRow: React.FC<PostRowProps> = (props) => (
     <div className="tag-button-selected">
         <TagButton
+            selected={false}
             text={props.text}
             onClick={props.onClick}/>
     </div>

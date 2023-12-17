@@ -1,5 +1,4 @@
 version: "3.5"
-
 services:
   prod_1:
     container_name: prod_1
@@ -33,7 +32,6 @@ services:
       - MYSQL_USER=${DDD_FORUM_DB_USER}
       - MYSQL_PASSWORD=${DDD_FORUM_DB_PASS}
     volumes:
-      - ddd_forum_mysql_prod_1:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     restart: always
 
@@ -60,7 +58,7 @@ services:
       CONNECTIONS: con1
 
       LABEL_con1: MySql
-      SERVER_con1: reserve_proxy
+      SERVER_con1: reverse_proxy
       USER_con1: ${DDD_FORUM_DB_USER}
       PASSWORD_con1: ${DDD_FORUM_DB_PASS}
       PORT_con1: 82
@@ -75,6 +73,3 @@ networks:
 volumes:
   dbgate-data:
     driver: local
-  ddd_forum_mysql_prod_1:
-
-

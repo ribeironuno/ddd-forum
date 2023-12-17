@@ -176,7 +176,7 @@ class TagManagement extends React.Component<TagProps, TagState> {
                 <br/>
                 <TagSubmission
                     updateFormField={(f: string, val: string) => this.updateFormField(f, val)}
-                    tagName={this.state.tagName}
+                    // tagName={this.state.tagName}
                     onSubmit={() => this.onSubmit()}
                 />
 

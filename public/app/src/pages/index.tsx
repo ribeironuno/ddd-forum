@@ -3,7 +3,6 @@ import {Layout} from '../shared/layout';
 import Header from '../shared/components/header/components/Header';
 import PostFilters, {PostFilterType} from '../modules/forum/components/posts/filters/components/PostFilters';
 import {Post} from '../modules/forum/models/Post';
-import {DateUtil} from '../shared/utils/DateUtil';
 import {PostRow} from '../modules/forum/components/posts/postRow';
 import {ProfileButton} from '../modules/users/components/profileButton';
 import {UsersState} from '../modules/users/redux/states';
@@ -18,7 +17,6 @@ import {ForumState} from '../modules/forum/redux/states';
 import withVoting from '../modules/forum/hocs/withVoting';
 import TagRow from "../modules/forum/components/tags/components/TagRow";
 import {TagModel} from "../modules/forum/models/TagModel";
-import {Comment} from "../modules/forum/models/Comment";
 import {SubmitButton} from "../shared/components/button";
 import {toast} from "react-toastify";
 

@@ -6,7 +6,7 @@ interface ButtonProps {
     text: any;
     selected: boolean;
     onClick: () => void;
-    intent?: 'negative';
+    // intent?: 'negative';
 }
 
 const TagButton: React.FC<ButtonProps> = (props) => (

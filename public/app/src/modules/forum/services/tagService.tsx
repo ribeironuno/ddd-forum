@@ -1,12 +1,8 @@
 import {APIResponse} from "../../../shared/infra/services/APIResponse";
 import {BaseAPI} from "../../../shared/infra/services/BaseAPI";
 import {IAuthService} from "../../users/services/authService";
-import {Comment} from "../models/Comment";
 import {Result} from "../../../shared/core/Result";
-import {right, left} from "../../../shared/core/Either";
-import {CommentDTO} from "../dtos/commentDTO";
-import {CommentUtil} from "../utils/CommentUtil";
-import {Post, PostType} from "../models/Post";
+import {left, right} from "../../../shared/core/Either";
 import {TagModel} from "../models/TagModel";
 
 export interface ITagService {

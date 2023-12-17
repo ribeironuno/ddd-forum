@@ -10,7 +10,7 @@ export interface Comment {
   childComments: Comment[];
   postTitle: string;
   points: number;
-  tags?: string[]
+  tags: string[]
 }
 
 

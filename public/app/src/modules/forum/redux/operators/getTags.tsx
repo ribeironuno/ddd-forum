@@ -1,6 +1,5 @@
 import * as actionCreators from '../actionCreators'
-import {postService, tagService} from '../../services';
-import {Post} from '../../models/Post';
+import {tagService} from '../../services';
 import {TagModel} from "../../models/TagModel";
 
 function getTags(offset: string) {

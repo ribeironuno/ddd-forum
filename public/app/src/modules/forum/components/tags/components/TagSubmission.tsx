@@ -6,11 +6,11 @@ import {SubmitButton} from '../../../../../shared/components/button'
 
 interface IPostSubmissionProps {
     updateFormField: (fieldName: string, val: string) => void;
-    onPostTypeChanged: (type: PostType) => void;
-    postType: PostType;
-    tagValue: string;
-    titleValue: string;
-    linkValue: string;
+    // onPostTypeChanged: (type: PostType) => void;
+    // postType: PostType;
+    // tagValue: string;
+    // titleValue: string;
+    // linkValue: string;
     onSubmit: () => void;
 }
 
