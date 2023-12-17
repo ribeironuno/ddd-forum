@@ -12,6 +12,9 @@ def blue_green_state = [currentProd: "", newProd: ""]
 @Field
 def rollback = [action: "", rollback_migration_v: "", image: ""]
 
+@Field
+def submission_zip_name = "2023-2024-MEI-ODSOFT-T016.zip"
+
 def execute_command(String command) {
     if (isUnix()) {
         sh "$command"
@@ -301,9 +304,9 @@ pipeline {
                     steps {
                         echo 'Generating tsdocs...'
                         execute_command('npm run docs:tsdocs')
-
                         echo 'Archiving tsdocs...'
                         archiveArtifacts 'tsdocs/**'
+                        publish_html('tsdocs/', 'index.html', 'TSDocs Report')
                     }
                 }
                 stage('Generate swagger') {
@@ -334,7 +337,18 @@ pipeline {
             steps {
                 echo 'Generating zip..'
                 execute_command('npm run generate:submission-zip')
-                archiveArtifacts '2023-2024-MEI-ODSOFT-T016.zip'
+                archiveArtifacts "$submission_zip_name"
+            }
+        }
+        stage('Commit submission artifact') {
+            when {
+                expression { branch != "null" && rollback.action != "rollback" }
+            }
+            steps {
+                execute_command("git checkout $branch")
+                execute_command("git add $submission_zip_name")
+                execute_command("git commit $submission_zip_name -m \"#110 zip submission artifact - BUILD $BUILD\" ")
+                execute_command("git push origin $branch")
             }
         }
         stage('Deployment') {
