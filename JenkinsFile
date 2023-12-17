@@ -228,43 +228,44 @@ pipeline {
                 archiveArtifacts 'dist/**'
             }
         }
-        stage('Code Quality Analysis') {
+        stage("Code Quality and Unit Tests"){
             when {
                 expression { branch != "null" && rollback.action != "rollback" }
             }
-            steps {
-                echo 'Checking Code Quality...'
-                execute_command('npm run check:code')
-            }
-            post {
-                success {
-                    publish_html('code_quality_artifacts/', 'eslint_report.html', 'Code Quality Report')
-                    echo 'Code Quality Analyses succeeded!'
+            parallel {
+                stage('Code Quality Analysis') {
+                    steps {
+                        echo 'Checking Code Quality...'
+                        execute_command('npm run check:code')
+                    }
+                    post {
+                        success {
+                            publish_html('code_quality_artifacts/', 'eslint_report.html', 'Code Quality Report')
+                            echo 'Code Quality Analyses succeeded!'
+                        }
+                        failure {
+                            publish_html('code_quality_artifacts/', 'eslint_report.html', 'Code Quality Report')
+                            echo 'Code Quality Analyses failed!'
+                        }
+                    }
                 }
-                failure {
-                    publish_html('code_quality_artifacts/', 'eslint_report.html', 'Code Quality Report')
-                    echo 'Code Quality Analyses failed!'
-                }
-            }
-        }
-        stage('Unit Tests') {
-            when {
-                expression { branch != "null" && rollback.action != "rollback" }
-            }
-            steps {
-                echo 'Running Unit tests...'
-                execute_command('npm run test:unit')
-            }
-            post {
-                success {
-                    publish_html('unit_tests_artifacts/', 'test_report.html', 'Unit Tests Report')
-                    publish_html('unit_tests_artifacts/coverage', 'index.html', 'Unit Tests Coverage Report')
-                    echo 'Unit Tests succeeded!'
-                }
-                failure {
-                    publish_html('unit_tests_artifacts/', 'test_report.html', 'Unit Tests Report')
-                    publish_html('unit_tests_artifacts/coverage', 'index.html', 'Unit Tests Coverage Report')
-                    echo 'Unit Tests failed!'
+                stage('Unit Tests') {
+                    steps {
+                        echo 'Running Unit tests...'
+                        execute_command('npm run test:unit')
+                    }
+                    post {
+                        success {
+                            publish_html('unit_tests_artifacts/', 'test_report.html', 'Unit Tests Report')
+                            publish_html('unit_tests_artifacts/coverage', 'index.html', 'Unit Tests Coverage Report')
+                            echo 'Unit Tests succeeded!'
+                        }
+                        failure {
+                            publish_html('unit_tests_artifacts/', 'test_report.html', 'Unit Tests Report')
+                            publish_html('unit_tests_artifacts/coverage', 'index.html', 'Unit Tests Coverage Report')
+                            echo 'Unit Tests failed!'
+                        }
+                    }
                 }
             }
         }

@@ -217,13 +217,17 @@ Stop the backend by hitting Ctrl+C in the terminal where the backend is running.
 
 ---
 
-<h1 align="center">REPORT GROUP 16</h1>
+# REPORT GROUP 16
 
 ## X. Code Quality and Integration Tests
 
 > Rui Neto (1230211) was the student responsible for this specific concern.
 
-### X.1 Code quality
+### X.1. Pipeline concern design
+
+![Pipeline stages design](images/pipeline_design_concern_2_3.png)
+
+### X.2. Code quality
 
 Code quality is a crucial aspect of software development that directly impacts the reliability, maintainability, and
 overall success of a project. It refers to the degree to which a codebase adheres to best practices, standards, and is
@@ -250,7 +254,7 @@ provides configurable rules to enforce coding standards.
 Its integration into our development workflow helped create a proactive approach to code quality, aligning with best
 practices.
 
-#### X.1.1 Code quality rules
+#### X.2.1. Code quality rules
 
 The following code is located in file ```.eslintrc.json``` inside root directory. This file is responsible for defining
 the set of rules needed for the code to be healthy.
@@ -296,7 +300,7 @@ the set of rules needed for the code to be healthy.
 }
 ```
 
-#### X.1.1.1 capitalized-comments
+#### X.2.1.1. capitalized-comments
 
 Comments are useful for leaving information for future developers. In order for that information to be useful and not
 distracting, it is sometimes desirable for comments to follow a particular style. Many developers would agree that a
@@ -310,7 +314,7 @@ This rule is set to require a non-lowercase letter at the beginning of comments.
 **ignoreConsecutiveComments:** the rule will not report on a comment which violates the rule, as long as the comment
 immediately follows another comment.
 
-#### X.1.1.2 eqeqeq
+#### X.2.1.2. eqeqeq
 
 It is considered good practice to use the type-safe equality operators === and !== instead of their regular
 counterparts == and !=. The reason for this is that == and != do type coercion which follows the rather obscure Abstract
@@ -326,20 +330,20 @@ This rule is aimed at eliminating the type-unsafe equality operators.
 * Evaluating the value of typeof;
 * Comparing against null.
 
-#### X.1.1.3. max-classes-per-file
+#### X.2.1.3. max-classes-per-file
 
 Files containing multiple classes can often result in a less navigable and poorly structured codebase. Best practice is
 to keep each file limited to a single responsibility.
 
 This rule enforces that each file may contain only a particular number of classes and no more.
 
-#### X.1.1.4 getter-return
+#### X.2.1.4. getter-return
 
 The get syntax binds an object property to a function that will be called when that property is looked up.
 
 This rule enforces that a return statement is present in property getters.
 
-#### X.1.1.5. for-direction
+#### X.2.1.5. for-direction
 
 Enforce "for" loop update clause moving the counter in the right direction
 
@@ -351,14 +355,14 @@ This rule forbids for loops where the counter variable changes in such a way tha
 For example, if the counter variable is increasing (i.e. i++) and the stop condition tests that the counter is greater
 than zero (i >= 0) then the loop will never exit.
 
-#### X.1.1.6. no-duplicate-imports
+#### X.2.1.6. no-duplicate-imports
 
 Using a single import statement per module will make the code clearer because we can see everything being imported from
 that module on one line.
 
 This rule requires that all imports from a single module that can be merged exist in a single import statement.
 
-#### X.1.1.7. no-self-compare
+#### X.2.1.7. no-self-compare
 
 Comparing a variable against itself is usually an error, either a typo or refactoring error. It is confusing and may
 potentially introduce a runtime error.
@@ -370,7 +374,7 @@ the reader of the code to determine the intent of self comparison.
 This error is raised to highlight a potentially confusing and potentially pointless piece of code. There are almost no
 situations in which we would need to compare something to itself.
 
-#### X.1.1.8. no-empty
+#### X.2.1.8. no-empty
 
 Empty block statements, while not technically errors, usually occur due to refactoring that wasn’t completed. They can
 cause confusion when reading code.
@@ -378,7 +382,7 @@ cause confusion when reading code.
 This rule disallows empty block statements. This rule ignores block statements which contain a comment (for example, in
 an empty catch or finally block of a try statement to indicate that execution should continue regardless of errors).
 
-### X.1.2 Applying ESLint tool
+#### X.2.2. Applying ESLint tool
 
 To use the ESLint tool, we created a script inside ```package.json``` called ```check:code```. This script is resposible
 for generate an HTML report inside the directory ```./code_quality_artifacts```.
@@ -387,36 +391,274 @@ for generate an HTML report inside the directory ```./code_quality_artifacts```.
 "check:code": "eslint dist -f node_modules/eslint-detailed-reporter/lib/detailed.js -o code_quality_artifacts/eslint_report.html"
 ```
 
-### X.1.3 Code quality stage addition to pipeline
+#### X.2.3. Code quality stage addition to pipeline
 
-Now, to check the code quality in the pipeline, we just added the script created before
-inside ```stage('Code Quality Analysis')```
+Now, to check the code quality in the pipeline, we just added the script created before to the  ```stage('Code Quality Analysis')```.
 
-* If the code matches the rules defined, means that it's healthy so the pipeline proceeds and the report is published.
-* If the code is not healthy, the pipeline fails and the report is also published, so the developer can see why it
-  failed and solve the problems.
+* If the code matches the rules defined, it means that it's healthy so the pipeline proceeds and the report is published.
+* If the code is not healthy, the pipeline fails and the report is also published, so the developer can see why it failed and solve the problems.
 
 ```pipeline
 stage('Code Quality Analysis') {
-    when {
-        expression { branch != "null" }
-    }
     steps {
         echo 'Checking Code Quality...'
-        bat 'npm run check:code'
+        execute_command('npm run check:code')
     }
     post {
         success {
-            archiveArtifacts 'code_quality_artifacts/**'
-            echo 'Code Quality Analyses succeed. Report archived.'
+            publish_html('code_quality_artifacts/', 'eslint_report.html', 'Code Quality Report')
+            echo 'Code Quality Analyses succeeded!'
         }
         failure {
-            archiveArtifacts 'code_quality_artifacts/**'
-            echo 'Code Quality Analyses failed. Report archived.'
+            publish_html('code_quality_artifacts/', 'eslint_report.html', 'Code Quality Report')
+            echo 'Code Quality Analyses failed!'
         }
     }
 }
 ```
+
+**HTML publish:**
+
+In the code snipet above, it's possible to see a function called ```publish_html``` being called. This function is responsible for publishing the all over the pipeline generated HTML reports on jenkins. The function is shown next.
+
+```pipeline
+def publish_html(String reportDir, String reportFiles, String reportName) {
+    publishHTML(target: [allowMissing         : false,
+                         alwaysLinkToLastBuild: true,
+                         keepAll              : false,
+                         reportDir            : reportDir,
+                         reportFiles          : reportFiles,
+                         reportName           : reportName])
+}
+```
+
+This function receives 3 Strings: reportDir, reportFiles and reportName - all the 3 are used in the [publishHTML](https://www.jenkins.io/doc/pipeline/steps/htmlpublisher/) plugin function.  
+The publishHTML uses a Nested Object that has the following values:
+
+- **allowMissing**: If checked, will allow report to be missing and build will not fail on missing report;
+- **alwaysLinkToLastBuild**: If this control and "Keep past HTML reports" are checked, publish the link on project level even if build failed;
+- **keepAll**: If checked, archive reports for all successful builds, otherwise only the most recent;
+- **reportDir**: The path to the HTML report directory relative to the workspace;
+- **reportFiles**: The file(s) to provide links inside the report directory;
+- **reportName**: The name of the report to display for the build/project, such as "Code Coverage".
+
+#### X.2.4. Code quality analysis - Before vs After
+
+Before the refactor, the code exhibited a lack of adherence to any defined coding standards. However, following the implementation of ESLint, a remarkable transformation took place.
+
+As soon as the rules were defined, the report found several errors that were later revised. The result of this first report is shown below.
+
+*Before* 
+
+![Code quality analysis before](images/code_quality_analysis_before.png)
+
+Once the code has been refactored, it's possible to see the evolution and the absence of inconsistencies throughout the code.
+
+*After*
+
+![Code quality analysis after](images/code_quality_analysis_after.png)
+
+#### X.2.5. Alternative to ESLint - Prettier
+
+**Prettier** is a code formatter that automatically analyzes and restructures code to adhere to a consistent style, thus eliminating debates over code formatting. It supports a multitude of programming languages, making it a versatile solution for maintaining a uniform coding style across different file types. Why was ESLint the choice?
+
+*Key Distinctions between ESLint and Prettier*
+
+Scope:
+
+- ESLint: Primarily a linter that identifies and fixes issues related to code quality, style, and potential bugs. It provides a wide range of configurable rules to enforce coding standards.
+- Prettier: Focused exclusively on code formatting, Prettier doesn't concern itself with identifying coding errors or enforcing specific coding conventions beyond formatting.
+
+Configurability:
+
+- ESLint: Highly customizable through its configuration files, ESLint allows to define and adjust rules according to our project's specific requirements.
+- Prettier: Follows an opinionated approach, minimizing configuration to provide a straightforward and consistent code formatting experience. While it offers some configuration options, they are intentionally limited to maintain ease of use.
+
+*Integration with ESLint:*
+
+It's worth noting that ESLint and Prettier are often used together to complement each other. ESLint handles static analysis and identifies potential issues, while Prettier ensures a consistent and aesthetically pleasing code format.
+
+### X.3. Integration Tests
+
+Integration testing is a crucial phase in the software development lifecycle that aims to validate the interactions and interfaces between different components of a system. In this case, the main goal of our integration tests was to verify the accuracy of the API (Application Programming Interface).
+
+#### X.3.1. Integration Tests Thresholds
+
+To complete this process, the chosen tool was **Jest**.
+The following dependencies were already included in ```package.json```.
+
+```json
+"dependencies": {
+    "@types/jest": "^24.0.18",
+    "jest": "^24.9.0",
+    "ts-jest": "^24.1.0"
+}
+"devDependencies": {
+    "jest-html-reporter": "^3.0.0",
+    "jest-html-reporters": "^3.1.5"
+}
+```
+
+**Jest** is a delightful JavaScript Testing [Framework](https://jestjs.io/) with a focus on simplicity. It works with projects using: Babel, TypeScript, Node, React, Angular, Vue and more.
+
+The following code is located in file ```jest_integration.config.js``` inside root directory. This file contains the whole configuration of the integration tests, including the thresholds that define if the integration tests results are healthy or not.
+
+```json
+module.exports = {
+    "transform": {
+        "^.+\\.ts?$": "ts-jest"
+    },
+    "testEnvironment": "node",
+    "testRegex": "./src/.*\\.(test|spec)?\\.(ts|ts)$",
+    "moduleFileExtensions": ["ts", "tsx", "js", "jsx", "json", "node"],
+    "roots": [
+        "<rootDir>/src"
+    ],
+    "reporters": [
+        "default",
+        ["./node_modules/jest-html-reporter", {
+            "outputPath": "./integration_tests_artifacts/test_report.html"
+        }]
+    ],
+    "coverageReporters": [
+        "text",
+        "json",
+        "html"
+    ],
+    "coverageThreshold": {
+        "global": {
+            "branches": 50,
+            "functions": 80,
+            "statements": 80,
+            "lines": 80,
+        },
+    },
+};
+```
+
+- **Branch coverage**: has each branch (also called DD-path) of each control structure (such as in if and case statements) been executed? For example, given an if statement, have both the true and false branches been executed? Another way of saying this is, has every edge in the program been executed?
+- **Function coverage**: has each function (or subroutine) in the program been called?
+- **Statement coverage**: has each statement in the program been executed?
+- **Line coverage**: has each executable line in the source file been executed?
+
+The values chose looked realistic and achievable. When defining this type of threshold, it's important to keep in mind that, better than coverage all the code, is to focus on covering critical paths and functionalities. While aiming for a high overall code coverage percentage is a positive goal, it's equally crucial to prioritize testing the new developed features.
+
+#### X.3.2. Applying Jest tool
+
+To use the Jest tool for integration testing, we created a script inside ```package.json``` called ```test:api```. This script is responsible
+for test and generate the HTML reports inside the directory ```./integration_tests_artifacts```.
+
+```json
+    "test:api": "npm run db:delete:dev && npm run db:create:dev && npm run migrate:dev && jest --coverage --config=\"jest_integration.config.js\" --coverageDirectory=\"./integration_tests_artifacts/coverage\" --testPathPattern=\"/api\" --coverageReporters=\"text\" --coverageReporters=\"html\" --coverageReporters=\"json\""
+```
+
+#### X.2.3. Integration Tests addition to pipeline
+
+Now, to run the integration tests in the pipeline, we added the script created before to the  ```stage('Integration Tests')```.
+
+```pipeline
+stage('Integration Tests') {
+    when {
+        expression { branch != "null" && rollback.action != "rollback" }
+    }
+    steps {
+        echo 'Running Integration tests...'
+        execute_command('docker compose -f docker-compose-integration.yml up -d')
+        execute_command("docker build . -t simaosantos1230212/ddd_forum:$BUILD --no-cache")
+        execute_command("docker run -d --name ddd_forum_app --network ddd_forum_network_integration simaosantos1230212/ddd_forum:$BUILD")
+        sleep time: 30, unit: 'SECONDS'
+        execute_command('docker exec -i ddd_forum_app npm run test:api')
+    }
+    post {
+        success {
+            execute_command("""
+            docker cp "ddd_forum_app:/usr/src/ddd/integration_tests_artifacts" .
+            """)
+            publish_html('integration_tests_artifacts/', 'test_report.html', 'Integration Tests Report')
+            publish_html('integration_tests_artifacts/coverage', 'index.html', 'Integration Tests Coverage Report')
+            stop_and_remove_container("ddd_forum_app")
+            execute_command('docker compose -f docker-compose-integration.yml down')
+            echo 'Integration tests succeeded!'
+        }
+        failure {
+            execute_command("""
+            docker cp "ddd_forum_app:/usr/src/ddd/integration_tests_artifacts" .
+            """)
+            publish_html('integration_tests_artifacts/', 'test_report.html', 'Integration Tests Report')
+            publish_html('integration_tests_artifacts/coverage', 'index.html', 'Integration Tests Coverage Report')
+            stop_and_remove_container("ddd_forum_app")
+            execute_command('docker compose -f docker-compose-integration.yml down')
+            echo 'Integration tests failed!'
+        }
+    }
+}
+```
+
+#### X.2.3.1. Decomposition of this stage
+
+> execute_command('docker compose -f docker-compose-integration.yml up -d')
+
+This command is responsible for run the docker compose located in ```docker-compose-integration.yml```. This file creates 2 containers - one with a mysql image, and the other with a redis image.
+
+> execute_command("docker build . -t simaosantos1230212/ddd_forum:$BUILD --no-cache")
+
+This command is responsible to build the application docker image.
+
+> execute_command("docker run -d --name ddd_forum_app --network ddd_forum_network_integration simaosantos1230212/ddd_forum:$BUILD")
+
+After the image is built, we use this command to run the image inseide ```ddd_forum_network_integration``` network.
+
+> sleep time: 30, unit: 'SECONDS'
+
+Here, we set a 30 seconds sleep for the application to start (based on the average).
+
+> execute_command('docker exec -i ddd_forum_app npm run test:api')
+
+Finally, we run the tests inside the container.
+
+```success {```
+- If the tests **succeed**, we copy the artifacts from the container, publish them, destroy all the containers used to run the integration tests, and the pipeline continues.
+
+```failure {```
+- If the tests **fail**, we copy the artifacts from the container, publish them, destroy all the containers used to run the integration tests, and the pipeline fails.
+
+#### X.2.4. Integration Tests - Before vs After
+
+The integration tests landscape was characterized by a limited scope, encompassing essential scenarios within the software application. The suite was relatively smaller, focusing primarily on just create a user and get posts. As a result, the overall assurance of the system's interoperability and robustness in complex scenarios might have been incomplete.
+
+*Before*
+
+![Integration tests analysis before](images/integration_tests_analysis_before.png)
+
+*Before - Coverage*
+
+![Integration tests coverage analysis before](images/integration_tests_coverage_analysis_before.png)
+
+With the upgrade, the integration tests underwent a substantial transformation. The testing suite expanded comprehensively to cover a broader range of scenarios, including the new developed features (tags). The update reult is shown below.
+
+*After*
+
+![Integration tests analysis after](images/integration_tests_analysis_after.png)
+
+*After - Coverage*
+
+![Integration tests coverage_analysis after](images/integration_tests_coverage_analysis_after.png)
+
+*Integration tests added:*
+
+- [X] create tag
+- [X] create repeated tag
+- [X] create post
+- [X] get popular posts
+- [X] add tag to post
+- [X] how many tags does a user has
+- [X] how many tags does a post has
+
+#### X.2.5. Alternative to Jest - Mocha
+
+**Mocha** is a feature-rich JavaScript test framework running on Node.js and in the browser, 
+making asynchronous testing "simple and fun". Mocha tests run serially, allowing for flexible and 
+accurate reporting, while mapping uncaught exceptions to the correct test cases.
 
 ## X Documentation and Database
 
@@ -441,7 +683,7 @@ descriptive and textual presentation using markdown, which might not be as intui
 
 Another practical aspect favoring Swagger is its use of the [OpenAPI specification](https://swagger.io/specification/).
 This allows the generation of a JSON file that can be easily used in various tools for visualizing the API documentation
-and automating create requests in order to test this endpoints. This interoperability with different tools adds to the
+and automating create requests in order to test these endpoints. This interoperability with different tools adds to the
 convenience and practicality of using Swagger.
 
 Exists more options, for instance, [Stoplight](https://stoplight.io/demo), that take a generic web approach to API
@@ -624,11 +866,11 @@ similar to [Stoplight](https://stoplight.io/demo), as it was cited before.
 
 In both situations is necessary the use of the swagger configuration file, and for that reason it was created a literal
 JSON file called `swagger_config.json`, as it was shown before, that serves both purposes and avoid redundancy, because
-in another way we would need to use a object inside the app and another, like it was done in the first place, but after
+in another way we would need to use an object inside the app and another, like it was done in the first place, but after
 a refactor now it's more maintainable having a single point of change.
 
 However, exists a minor difference between both, because we need to say the servers where the swagger must do the
-request. When exposing in the app we can simple say that the server it will be the same as is hosted, like is being
+request. When exposing in the app we can simply say that the server it will be the same as is hosted, like is being
 done, but on the JSON is necessary to explicit set the array `server []` in the output JSON.
 
 The tasks that generates the swagger JSON output was created on the `package.json`, and are describes bellow:
