@@ -131,11 +131,11 @@ Examples of using the API (without authentication, using postman)
 
 - open browser use localhost:8080
 - use:
-    - system: MySQL
-    - server: mysql
-    - username: tonysoprano
-    - pass: 12345678
-    - db name: data_dev
+  - system: MySQL
+  - server: mysql
+  - username: tonysoprano
+  - pass: 12345678
+  - db name: data_dev
 
 ### How to Run Tests
 
@@ -221,7 +221,16 @@ Stop the backend by hitting Ctrl+C in the terminal where the backend is running.
 
 ## X. Branching model
 
-**Git flow** is a Git branching model that involves the use of multiple branches with very specific roles assigned. On the **Master** branch, each commit has a tag with a version number that represents an official release. The **Develop** branch works as an integration branch for new features; it's important to note that new features should never interact directly with **Master**. Whenever a new feature is to be created, a new **Feature** branch must be created from the **Develop** branch, and once it is finished it must be merged back to the **Develop** branch. When the **Develop** branch has enough features for a release, a **Release** branch must be created where changes related to bug fixes, documentation, and other release-oriented tasks should be committed. Once it's ready to ship, the **Release** branch gets merged into master and tagged with a version number. **HotFix** branches as the name suggests are forked from the **Master** branch to quickly patch production releases. As soon as the fix is complete, it should be merged into both **Master** and **Develop**.
+**Git flow** is a Git branching model that involves the use of multiple branches with very specific roles assigned. On
+the **Master** branch, each commit has a tag with a version number that represents an official release. The **Develop**
+branch works as an integration branch for new features; it's important to note that new features should never interact
+directly with **Master**. Whenever a new feature is to be created, a new **Feature** branch must be created from the *
+*Develop** branch, and once it is finished it must be merged back to the **Develop** branch. When the **Develop** branch
+has enough features for a release, a **Release** branch must be created where changes related to bug fixes,
+documentation, and other release-oriented tasks should be committed. Once it's ready to ship, the **Release** branch
+gets merged into master and tagged with a version number. **HotFix** branches as the name suggests are forked from the *
+*Master** branch to quickly patch production releases. As soon as the fix is complete, it should be merged into both *
+*Master** and **Develop**.
 
 ![Branching model](./images/branching-model.png)
 
@@ -256,11 +265,16 @@ Let's imagine the following scenario where the work from **feature** branch must
 
 ![Branching tree 1](./images/branching-tree1.png)
 
-If the merge from **feature** into **dev** is not fast-forward, which means that there are conflicts, a new merge commit will be created on the **dev** branch acting as a node to connect the two branches. Assuming that this can happen n times through the development, the **dev** branch history can become a little "messy". The next image shows a three-way merge from branch **feature** into branch **dev**. The merge commit is shown in blue.
+If the merge from **feature** into **dev** is not fast-forward, which means that there are conflicts, a new merge commit
+will be created on the **dev** branch acting as a node to connect the two branches. Assuming that this can happen n
+times through the development, the **dev** branch history can become a little "messy". The next image shows a three-way
+merge from branch **feature** into branch **dev**. The merge commit is shown in blue.
 
 ![Branching tree 2](./images/branching-tree2.png)
 
-Avoiding three-way merges can be done with the help of git rebase. When rebasing branch **dev** into **feature** means that we want to shift the begining of the **feature** branch to the tip of the **dev** branch. With this, we are rewriting the history of our **feature** branch. This must be only performed on a non-shared branch.
+Avoiding three-way merges can be done with the help of git rebase. When rebasing branch **dev** into **feature** means
+that we want to shift the begining of the **feature** branch to the tip of the **dev** branch. With this, we are
+rewriting the history of our **feature** branch. This must be only performed on a non-shared branch.
 When doing this, we are forcing the fast-forward merge.
 
 `git checkout feature`
@@ -284,22 +298,90 @@ After performing a `git merge feature` (assuming that the current checked out br
 
 ### X.3. Commits messages rules
 
-The commits messages must start with #<issue_number> followed by a specific and understandable message for what the commit 
+The commits messages must start with #<issue_number> followed by a specific and understandable message for what the
+commit
 has and what was the work done in it. For example:
 
 **#12 Feature - Listing popular posts complete**
 
 ### Maturity Model classification
 
-| Aspect | Level | Details |
-| ------ | ----- |-------- |
-| Build Management and CI       | 0     | We utilize a pipeline that triggers builds and conducts tests. The ability to manually initiate a trigger enables us to force the rebuilding of a specific build. Our artifacts are stored on DockerHub.                      |
-| Environments and deployment   | 0    | Our pipeline incorporates a deployment stage that autonomously deploys the application in a cost-effective manner and application versions are stored in dockerhub |
-| Release management Compliance | 0     | It's challenging to track requirements for releases, and there is limited automation in the release process.                                                               |
-| Testing                       | 0     | Tests run autonomously in the pipeline, allowing developers to check if they passed or not.                                                                                |
-| Data management               | 0     | Migrations are executed by triggering the pipeline using Flyway, making them automated script executions.                                                                  |
-| Configuration management      | 0     | We use Git as version control where everything is stored.    
- 
+| Aspect                        | Level | Details                                                                                                                                                                                                  |
+|-------------------------------|-------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Build Management and CI       | 0     | We utilize a pipeline that triggers builds and conducts tests. The ability to manually initiate a trigger enables us to force the rebuilding of a specific build. Our artifacts are stored on DockerHub. |
+| Environments and deployment   | 0     | Our pipeline incorporates a deployment stage that autonomously deploys the application in a cost-effective manner and application versions are stored in dockerhub                                       |
+| Release management Compliance | 0     | It's challenging to track requirements for releases, and there is limited automation in the release process.                                                                                             |
+| Testing                       | 0     | Tests run autonomously in the pipeline, allowing developers to check if they passed or not.                                                                                                              |
+| Data management               | 0     | Migrations are executed by triggering the pipeline using Flyway, making them automated script executions.                                                                                                |
+| Configuration management      | 0     | We use Git as version control where everything is stored.                                                                                                                                                
+
+### Build pipeline history
+
+## Build pipeline history
+
+In this section it will show the build pipeline progress throw the time.
+
+### 'Initial' pipeline build
+
+Bellow is the first pipeline build.
+
+![img](./images/build_history_1.png)
+
+As we can see in the picture, the first pipeline was like a starting point, with the stages as small as possible, and
+the deployment, at this stage, wasn't doing anything other than simply making a print on the console.
+
+In the beginning, the checkout strategy was carried out via a specific branch, as we can see in the code below.
+
+```groovy
+stage('Checkout') {
+  steps {
+    echo "Checking out.."
+    checkout scmGit(
+            branches: [[name: '*/dev']],
+            extensions: [],
+            userRemoteConfigs: [
+                    [credentialsId: "odsoft_ssh_key",
+                     url          : 'git@github.com:Departamento-de-Engenharia-Informatica/2023-2024-odsoft-project-assignment-2023-2024-mei-odsoft-g016.git']
+            ])
+  }
+}
+```
+
+For this strategy, all the elements that needed to execute a pipeline had to create a credential in Jenkins
+called `odsoft_ssh_key`. The pipeline was manually triggered and specifically targeted a single branch. As part of the
+process, it was essential to rename the pipeline according to the case requirements. At this stage, there were no
+parallelization implemented in the pipeline.
+
+### 'Middle' pipeline build
+
+Bellow is the 'middle' pipeline build.
+
+![img](./images/build_history_2.png)
+
+At this stage of the pipeline, some valuable stages have been introduced, focusing on code analysis and documentation
+generation. There is also an initial consideration for performance when parallelizing tasks, as seen in the
+documentation generation process with the Swagger and TSDoc.
+
+While the checkout process is still manual and directed to a specific branch, like the previous one, there is some
+progress, as deployment tasks now include a copy/replace operation.
+
+### 'Final' pipeline build
+
+Bellow is the first pipeline build.
+
+![img](./images/build_history_3.png)
+
+In this evolved pipeline, the incorporation of parallel activities is evident, contributing to enhanced performance. Key
+tasks within the primary activities include static code checking, integration testing, documentation generation, and a
+blue/green pattern deployment.
+
+Notably, the checkout process has been refined, moving away from a focused branch
+approach. Instead, it now utilizes a trigger and webhooks strategy.
+The detailed explanation of this strategy is provided throughout the document.
+In essence, for each activity in the repository, a pipeline is triggered, and
+conditional logic determines which steps to execute based on the context, or even ingores
+the all execution of the pipeline.
+
 ## X. Code Quality and Integration Tests
 
 > Rui Neto (1230211) was the student responsible for this specific concern.
@@ -474,10 +556,13 @@ for generate an HTML report inside the directory ```./code_quality_artifacts```.
 
 #### X.2.3. Code quality stage addition to pipeline
 
-Now, to check the code quality in the pipeline, we just added the script created before to the  ```stage('Code Quality Analysis')```.
+Now, to check the code quality in the pipeline, we just added the script created before to
+the  ```stage('Code Quality Analysis')```.
 
-* If the code matches the rules defined, it means that it's healthy so the pipeline proceeds and the report is published.
-* If the code is not healthy, the pipeline fails and the report is also published, so the developer can see why it failed and solve the problems.
+* If the code matches the rules defined, it means that it's healthy so the pipeline proceeds and the report is
+  published.
+* If the code is not healthy, the pipeline fails and the report is also published, so the developer can see why it
+  failed and solve the problems.
 
 ```pipeline
 stage('Code Quality Analysis') {
@@ -500,7 +585,8 @@ stage('Code Quality Analysis') {
 
 **HTML publish:**
 
-In the code snipet above, it's possible to see a function called ```publish_html``` being called. This function is responsible for publishing the all over the pipeline generated HTML reports on jenkins. The function is shown next.
+In the code snipet above, it's possible to see a function called ```publish_html``` being called. This function is
+responsible for publishing the all over the pipeline generated HTML reports on jenkins. The function is shown next.
 
 ```pipeline
 def publish_html(String reportDir, String reportFiles, String reportName) {
@@ -513,11 +599,13 @@ def publish_html(String reportDir, String reportFiles, String reportName) {
 }
 ```
 
-This function receives 3 Strings: reportDir, reportFiles and reportName - all the 3 are used in the [publishHTML](https://www.jenkins.io/doc/pipeline/steps/htmlpublisher/) plugin function.  
+This function receives 3 Strings: reportDir, reportFiles and reportName - all the 3 are used in
+the [publishHTML](https://www.jenkins.io/doc/pipeline/steps/htmlpublisher/) plugin function.  
 The publishHTML uses a Nested Object that has the following values:
 
 - **allowMissing**: If checked, will allow report to be missing and build will not fail on missing report;
-- **alwaysLinkToLastBuild**: If this control and "Keep past HTML reports" are checked, publish the link on project level even if build failed;
+- **alwaysLinkToLastBuild**: If this control and "Keep past HTML reports" are checked, publish the link on project level
+  even if build failed;
 - **keepAll**: If checked, archive reports for all successful builds, otherwise only the most recent;
 - **reportDir**: The path to the HTML report directory relative to the workspace;
 - **reportFiles**: The file(s) to provide links inside the report directory;
@@ -525,15 +613,18 @@ The publishHTML uses a Nested Object that has the following values:
 
 #### X.2.4. Code quality analysis - Before vs After
 
-Before the refactor, the code exhibited a lack of adherence to any defined coding standards. However, following the implementation of ESLint, a remarkable transformation took place.
+Before the refactor, the code exhibited a lack of adherence to any defined coding standards. However, following the
+implementation of ESLint, a remarkable transformation took place.
 
-As soon as the rules were defined, the report found several errors that were later revised. The result of this first report is shown below.
+As soon as the rules were defined, the report found several errors that were later revised. The result of this first
+report is shown below.
 
 *Before*
 
 ![Code quality analysis before](images/code_quality_analysis_before.png)
 
-Once the code has been refactored, it's possible to see the evolution and the absence of inconsistencies throughout the code.
+Once the code has been refactored, it's possible to see the evolution and the absence of inconsistencies throughout the
+code.
 
 *After*
 
@@ -541,27 +632,37 @@ Once the code has been refactored, it's possible to see the evolution and the ab
 
 #### X.2.5. Alternative to ESLint - Prettier
 
-**Prettier** is a code formatter that automatically analyzes and restructures code to adhere to a consistent style, thus eliminating debates over code formatting. It supports a multitude of programming languages, making it a versatile solution for maintaining a uniform coding style across different file types. Why was ESLint the choice?
+**Prettier** is a code formatter that automatically analyzes and restructures code to adhere to a consistent style, thus
+eliminating debates over code formatting. It supports a multitude of programming languages, making it a versatile
+solution for maintaining a uniform coding style across different file types. Why was ESLint the choice?
 
 *Key Distinctions between ESLint and Prettier*
 
 Scope:
 
-- ESLint: Primarily a linter that identifies and fixes issues related to code quality, style, and potential bugs. It provides a wide range of configurable rules to enforce coding standards.
-- Prettier: Focused exclusively on code formatting, Prettier doesn't concern itself with identifying coding errors or enforcing specific coding conventions beyond formatting.
+- ESLint: Primarily a linter that identifies and fixes issues related to code quality, style, and potential bugs. It
+  provides a wide range of configurable rules to enforce coding standards.
+- Prettier: Focused exclusively on code formatting, Prettier doesn't concern itself with identifying coding errors or
+  enforcing specific coding conventions beyond formatting.
 
 Configurability:
 
-- ESLint: Highly customizable through its configuration files, ESLint allows to define and adjust rules according to our project's specific requirements.
-- Prettier: Follows an opinionated approach, minimizing configuration to provide a straightforward and consistent code formatting experience. While it offers some configuration options, they are intentionally limited to maintain ease of use.
+- ESLint: Highly customizable through its configuration files, ESLint allows to define and adjust rules according to our
+  project's specific requirements.
+- Prettier: Follows an opinionated approach, minimizing configuration to provide a straightforward and consistent code
+  formatting experience. While it offers some configuration options, they are intentionally limited to maintain ease of
+  use.
 
 *Integration with ESLint:*
 
-It's worth noting that ESLint and Prettier are often used together to complement each other. ESLint handles static analysis and identifies potential issues, while Prettier ensures a consistent and aesthetically pleasing code format.
+It's worth noting that ESLint and Prettier are often used together to complement each other. ESLint handles static
+analysis and identifies potential issues, while Prettier ensures a consistent and aesthetically pleasing code format.
 
 ### X.3. Integration Tests
 
-Integration testing is a crucial phase in the software development lifecycle that aims to validate the interactions and interfaces between different components of a system. In this case, the main goal of our integration tests was to verify the accuracy of the API (Application Programming Interface).
+Integration testing is a crucial phase in the software development lifecycle that aims to validate the interactions and
+interfaces between different components of a system. In this case, the main goal of our integration tests was to verify
+the accuracy of the API (Application Programming Interface).
 
 #### X.3.1. Integration Tests Thresholds
 
@@ -580,9 +681,12 @@ The following dependencies were already included in ```package.json```.
 }
 ```
 
-**Jest** is a delightful JavaScript Testing [Framework](https://jestjs.io/) with a focus on simplicity. It works with projects using: Babel, TypeScript, Node, React, Angular, Vue and more.
+**Jest** is a delightful JavaScript Testing [Framework](https://jestjs.io/) with a focus on simplicity. It works with
+projects using: Babel, TypeScript, Node, React, Angular, Vue and more.
 
-The following code is located in file ```jest_integration.config.js``` inside root directory. This file contains the whole configuration of the integration tests, including the thresholds that define if the integration tests results are healthy or not.
+The following code is located in file ```jest_integration.config.js``` inside root directory. This file contains the
+whole configuration of the integration tests, including the thresholds that define if the integration tests results are
+healthy or not.
 
 ```json
 module.exports = {
@@ -591,15 +695,25 @@ module.exports = {
   },
   "testEnvironment": "node",
   "testRegex": "./src/.*\\.(test|spec)?\\.(ts|ts)$",
-  "moduleFileExtensions": ["ts", "tsx", "js", "jsx", "json", "node"],
+  "moduleFileExtensions": [
+    "ts",
+    "tsx",
+    "js",
+    "jsx",
+    "json",
+    "node"
+  ],
   "roots": [
     "<rootDir>/src"
   ],
   "reporters": [
     "default",
-    ["./node_modules/jest-html-reporter", {
-      "outputPath": "./integration_tests_artifacts/test_report.html"
-    }]
+    [
+      "./node_modules/jest-html-reporter",
+      {
+        "outputPath": "./integration_tests_artifacts/test_report.html"
+      }
+    ]
   ],
   "coverageReporters": [
     "text",
@@ -611,22 +725,28 @@ module.exports = {
       "branches": 50,
       "functions": 80,
       "statements": 80,
-      "lines": 80,
-    },
-  },
+      "lines": 80
+    }
+  }
 };
 ```
 
-- **Branch coverage**: has each branch (also called DD-path) of each control structure (such as in if and case statements) been executed? For example, given an if statement, have both the true and false branches been executed? Another way of saying this is, has every edge in the program been executed?
+- **Branch coverage**: has each branch (also called DD-path) of each control structure (such as in if and case
+  statements) been executed? For example, given an if statement, have both the true and false branches been executed?
+  Another way of saying this is, has every edge in the program been executed?
 - **Function coverage**: has each function (or subroutine) in the program been called?
 - **Statement coverage**: has each statement in the program been executed?
 - **Line coverage**: has each executable line in the source file been executed?
 
-The values chose looked realistic and achievable. When defining this type of threshold, it's important to keep in mind that, better than coverage all the code, is to focus on covering critical paths and functionalities. While aiming for a high overall code coverage percentage is a positive goal, it's equally crucial to prioritize testing the new developed features.
+The values chose looked realistic and achievable. When defining this type of threshold, it's important to keep in mind
+that, better than coverage all the code, is to focus on covering critical paths and functionalities. While aiming for a
+high overall code coverage percentage is a positive goal, it's equally crucial to prioritize testing the new developed
+features.
 
 #### X.3.2. Applying Jest tool
 
-To use the Jest tool for integration testing, we created a script inside ```package.json``` called ```test:api```. This script is responsible
+To use the Jest tool for integration testing, we created a script inside ```package.json``` called ```test:api```. This
+script is responsible
 for test and generate the HTML reports inside the directory ```./integration_tests_artifacts```.
 
 ```json
@@ -635,7 +755,8 @@ for test and generate the HTML reports inside the directory ```./integration_tes
 
 #### X.2.3. Integration Tests addition to pipeline
 
-Now, to run the integration tests in the pipeline, we added the script created before to the  ```stage('Integration Tests')```.
+Now, to run the integration tests in the pipeline, we added the script created before to
+the  ```stage('Integration Tests')```.
 
 ```pipeline
 stage('Integration Tests') {
@@ -679,13 +800,15 @@ stage('Integration Tests') {
 
 > execute_command('docker compose -f docker-compose-integration.yml up -d')
 
-This command is responsible for run the docker compose located in ```docker-compose-integration.yml```. This file creates 2 containers - one with a mysql image, and the other with a redis image.
+This command is responsible for run the docker compose located in ```docker-compose-integration.yml```. This file
+creates 2 containers - one with a mysql image, and the other with a redis image.
 
 > execute_command("docker build . -t simaosantos1230212/ddd_forum:$BUILD --no-cache")
 
 This command is responsible to build the application docker image.
 
-> execute_command("docker run -d --name ddd_forum_app --network ddd_forum_network_integration simaosantos1230212/ddd_forum:$BUILD")
+> execute_command("docker run -d --name ddd_forum_app --network ddd_forum_network_integration
+> simaosantos1230212/ddd_forum:$BUILD")
 
 After the image is built, we use this command to run the image inseide ```ddd_forum_network_integration``` network.
 
@@ -698,14 +821,21 @@ Here, we set a 30 seconds sleep for the application to start (based on the avera
 Finally, we run the tests inside the container.
 
 ```success {```
-- If the tests **succeed**, we copy the artifacts from the container, publish them, destroy all the containers used to run the integration tests, and the pipeline continues.
+
+- If the tests **succeed**, we copy the artifacts from the container, publish them, destroy all the containers used to
+  run the integration tests, and the pipeline continues.
 
 ```failure {```
-- If the tests **fail**, we copy the artifacts from the container, publish them, destroy all the containers used to run the integration tests, and the pipeline fails.
+
+- If the tests **fail**, we copy the artifacts from the container, publish them, destroy all the containers used to run
+  the integration tests, and the pipeline fails.
 
 #### X.2.4. Integration Tests - Before vs After
 
-The integration tests landscape was characterized by a limited scope, encompassing essential scenarios within the software application. The suite was relatively smaller, focusing primarily on just create a user and get posts. As a result, the overall assurance of the system's interoperability and robustness in complex scenarios might have been incomplete.
+The integration tests landscape was characterized by a limited scope, encompassing essential scenarios within the
+software application. The suite was relatively smaller, focusing primarily on just create a user and get posts. As a
+result, the overall assurance of the system's interoperability and robustness in complex scenarios might have been
+incomplete.
 
 *Before*
 
@@ -715,7 +845,9 @@ The integration tests landscape was characterized by a limited scope, encompassi
 
 ![Integration tests coverage analysis before](images/integration_tests_coverage_analysis_before.png)
 
-With the upgrade, the integration tests underwent a substantial transformation. The testing suite expanded comprehensively to cover a broader range of scenarios, including the new developed features (tags). The update reult is shown below.
+With the upgrade, the integration tests underwent a substantial transformation. The testing suite expanded
+comprehensively to cover a broader range of scenarios, including the new developed features (tags). The update reult is
+shown below.
 
 *After*
 
@@ -743,53 +875,59 @@ accurate reporting, while mapping uncaught exceptions to the correct test cases.
 
 ### X.3. Stryker Mutator
 
-Mutation testing is a software testing method that gauges the effectiveness of a test suite by introducing artificial changes, or mutations, into the source code. The aim is to assess whether the tests can identify and locate these mutations, revealing potential weaknesses in the testing strategy.
+Mutation testing is a software testing method that gauges the effectiveness of a test suite by introducing artificial
+changes, or mutations, into the source code. The aim is to assess whether the tests can identify and locate these
+mutations, revealing potential weaknesses in the testing strategy.
 
-One widely used tool for mutation testing in TypeScript is [Stryker Mutator](https://stryker-mutator.io/docs/), an open-source framework that automates the process of injecting mutations into the codebase, running tests, and analyzing the results.
+One widely used tool for mutation testing in TypeScript is [Stryker Mutator](https://stryker-mutator.io/docs/), an
+open-source framework that automates the process of injecting mutations into the codebase, running tests, and analyzing
+the results.
 
-To run this tests, we installed the stryker mutator dependencies and, after a long search, we find out that this tester needs at least version 3.7 of typescript. Next, we show the dependencies installed.
+To run this tests, we installed the stryker mutator dependencies and, after a long search, we find out that this tester
+needs at least version 3.7 of typescript. Next, we show the dependencies installed.
 
 ```json
-"dependencies": {   
-    "typescript": "^3.7.6"
+"dependencies": {
+"typescript": "^3.7.6"
 }
 
 "devDependencies": {
-    "@stryker-mutator/core": "^5.6.1",
-    "@stryker-mutator/jest-runner": "^5.6.1"
+"@stryker-mutator/core": "^5.6.1",
+"@stryker-mutator/jest-runner": "^5.6.1"
 }
 ```
 
-After the installation, a file called ```stryker.conf.json``` was created containing the configuration for the tests to run. The configuration is represented next.
+After the installation, a file called ```stryker.conf.json``` was created containing the configuration for the tests to
+run. The configuration is represented next.
 
 ```json
 {
-    "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
-    "packageManager": "npm",
-    "reporters": [
-        "html",
-        "clear-text",
-        "progress"
-    ],
-    "testRunner": "jest",
-    "coverageAnalysis": "off",
-    "tsconfigFile": "./tsconfig.json",
-    "mutate": [
-        "src/**/*.ts",
-        "!src/**/*.spec.ts"
-    ],
-    "jest": {
-        "projectType": "custom",
-        "configFile": "./jest_integration.config.js",
-        "config": {
-            "testEnvironment": "jest-environment-jsdom",
-            "preset": "ts-jest",
-            "resetModules": true
-        },
-        "enableFindRelatedTests": true
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "npm",
+  "reporters": [
+    "html",
+    "clear-text",
+    "progress"
+  ],
+  "testRunner": "jest",
+  "coverageAnalysis": "off",
+  "tsconfigFile": "./tsconfig.json",
+  "mutate": [
+    "src/**/*.ts",
+    "!src/**/*.spec.ts"
+  ],
+  "jest": {
+    "projectType": "custom",
+    "configFile": "./jest_integration.config.js",
+    "config": {
+      "testEnvironment": "jest-environment-jsdom",
+      "preset": "ts-jest",
+      "resetModules": true
     },
-    "disableTypeChecks": "src/**/*.ts",
-    "timeoutMS": 60000
+    "enableFindRelatedTests": true
+  },
+  "disableTypeChecks": "src/**/*.ts",
+  "timeoutMS": 60000
 }
 ```
 
@@ -798,15 +936,20 @@ is generated inside ```reports/mutation/html/index.html```.
 
 ![Stryker Mutator](images/stryker_mutator_result.png)
 
-- **Mutation Score**: This represents the overall effectiveness of our test suite in detecting mutations. It is given as a percentage. In the "api_test" section, for example, the mutation score is 95.30%, indicating that 95.30% of mutations were detected by the test suite.
+- **Mutation Score**: This represents the overall effectiveness of our test suite in detecting mutations. It is given as
+  a percentage. In the "api_test" section, for example, the mutation score is 95.30%, indicating that 95.30% of
+  mutations were detected by the test suite.
 
-- **Killed**: The number of mutants that were killed by our test suite. Mutants are variations of our code with intentional faults.
+- **Killed**: The number of mutants that were killed by our test suite. Mutants are variations of our code with
+  intentional faults.
 
-- **Survived**: The number of mutants that survived, meaning the corresponding test cases did not catch the introduced faults.
+- **Survived**: The number of mutants that survived, meaning the corresponding test cases did not catch the introduced
+  faults.
 
 - **Timeout**: The number of mutants that caused a test timeout. A timeout occurs when a test takes too long to execute.
 
-- **No Coverage**: Mutants for which there is no test coverage. This indicates areas of our code that are not covered by our tests.
+- **No Coverage**: Mutants for which there is no test coverage. This indicates areas of our code that are not covered by
+  our tests.
 
 - **Ignored**: Mutants that were intentionally ignored during the testing process.
 
@@ -814,15 +957,19 @@ is generated inside ```reports/mutation/html/index.html```.
 
 - **Compile Errors**: The number of mutants that led to compilation errors.
 
-- **Total Detected**: The total number of mutants detected by our test suite (sum of Killed, Timeout, No Coverage, and Ignored).
+- **Total Detected**: The total number of mutants detected by our test suite (sum of Killed, Timeout, No Coverage, and
+  Ignored).
 
-- **Total Undetected**: The total number of mutants not detected by our test suite (sum of Survived, Runtime Errors, and Compile Errors).
+- **Total Undetected**: The total number of mutants not detected by our test suite (sum of Survived, Runtime Errors, and
+  Compile Errors).
 
-- **Total Mutants**: The overall number of mutants generated during the mutation testing process (sum of Total Detected and Total Undetected).
+- **Total Mutants**: The overall number of mutants generated during the mutation testing process (sum of Total Detected
+  and Total Undetected).
 
 Unfortunately, after changing the typescript version, other application problems started to appear... This
 situation took us a while to resolve, ending in an uncompleted goal reach... However, to make this work
-in the pipeline, we just needed to add the command ```stryker run``` and publish the artifacts generated using the previous talked about function.
+in the pipeline, we just needed to add the command ```stryker run``` and publish the artifacts generated using the
+previous talked about function.
 
 ## X Documentation and Database
 
@@ -832,9 +979,12 @@ in the pipeline, we just needed to add the command ```stryker run``` and publish
 
 ![img](./images/pipeline-2.2.png)
 
-For this step, it involves the generation of documentation, the creation of a PDF, and the preparation of a submission ZIP file. This sequence was chosen to prioritize code generation initially. The subsequent steps involve generating other files, with each step depending on the completion of the previous one.
+For this step, it involves the generation of documentation, the creation of a PDF, and the preparation of a submission
+ZIP file. This sequence was chosen to prioritize code generation initially. The subsequent steps involve generating
+other files, with each step depending on the completion of the previous one.
 
-In this process, it would be beneficial to implement a mechanism for tracking documentation changes. This would help avoid unnecessary and repetitive regeneration of documentation, optimizing the workflow, but that was not implemented.
+In this process, it would be beneficial to implement a mechanism for tracking documentation changes. This would help
+avoid unnecessary and repetitive regeneration of documentation, optimizing the workflow, but that was not implemented.
 
 ### X.2 Swagger documentation
 
@@ -978,10 +1128,10 @@ descriptions.
  *           description: Indicates the user is deleted.
  */
 export interface UserDTO {
-    username: string;
-    isEmailVerified?: boolean;
-    isAdminUser?: boolean;
-    isDeleted?: boolean;
+  username: string;
+  isEmailVerified?: boolean;
+  isAdminUser?: boolean;
+  isDeleted?: boolean;
 }
 ```
 
@@ -1024,7 +1174,7 @@ is abstracted into a single schema called BasicMessageResponse.
  *                $ref: '#/components/schemas/BasicMessageResponse'
  */
 userRouter.post('/',
-    (req, res) => createUserController.execute(req, res)
+        (req, res) => createUserController.execute(req, res)
 );
 ```
 
@@ -1063,22 +1213,22 @@ Bellow is part of the script `add_servers_to_swagger.ts`.
 ```ts
 //Read the swagger output
 fs.readFile(jsonReadFilePath, 'utf8', (err, data) => {
-    if (err) {
-        console.error(`Error in adding the server to swagger output json ${jsonReadFilePath}: ${err}`);
-        return;
-    }
+  if (err) {
+    console.error(`Error in adding the server to swagger output json ${jsonReadFilePath}: ${err}`);
+    return;
+  }
 
-    try {
-        //Parse and updates the json file
-        const jsonData = JSON.parse(data);
-        const servers = {
-            url: process.env.DDD_SWAGGER_SERVER_PROD_URL,
-            description: process.env.DDD_SWAGGER_SERVER_PROD_DESCRIPTION,
-        };
-        jsonData.servers = [servers];
-        const updatedJsonData = JSON.stringify(jsonData, null, 2);
-    ...
-    }
+  try {
+    //Parse and updates the json file
+    const jsonData = JSON.parse(data);
+    const servers = {
+      url: process.env.DDD_SWAGGER_SERVER_PROD_URL,
+      description: process.env.DDD_SWAGGER_SERVER_PROD_DESCRIPTION,
+    };
+    jsonData.servers = [servers];
+    const updatedJsonData = JSON.stringify(jsonData, null, 2);
+  ...
+  }
 ```
 
 **Exposition through endpoint**
@@ -1092,11 +1242,11 @@ const swaggerOptions = JSON.parse(readFileSync('./swagger_config.json', 'utf-8')
 
 //Adds the file sources to be searched
 const swaggerOptionsFinal: swaggerJson.Options = {
-    definition: swaggerOptions,
-    apis: [
-        './src/**/**.ts',
-        './src/modules/users/infra/http/routes/index.ts',
-    ]
+  definition: swaggerOptions,
+  apis: [
+    './src/**/**.ts',
+    './src/modules/users/infra/http/routes/index.ts',
+  ]
 }
 
 v1Router.use('/swagger-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
@@ -1114,23 +1264,23 @@ archives the output. This stage runs in parallel with the TSDoc generation.
 
 ```groovy
 stage('Documentation') {
-    when {
-        expression { branch != "null" }
+  when {
+    expression { branch != "null" }
+  }
+  parallel {
+    stage('Generate tsdocs') {
+      ...
     }
-    parallel {
-        stage('Generate tsdocs') {
-            ...
-        }
-        stage('Generate swagger') {
-            steps {
-                echo 'Generating swagger...'
-                bat 'npm run docs:swagger'
+    stage('Generate swagger') {
+      steps {
+        echo 'Generating swagger...'
+        bat 'npm run docs:swagger'
 
-                echo 'Archiving swagger...'
-                archiveArtifacts 'swagger_docs/**'
-            }
-        }
+        echo 'Archiving swagger...'
+        archiveArtifacts 'swagger_docs/**'
+      }
     }
+  }
 }
 ```
 
@@ -1163,7 +1313,7 @@ getAggregateId()
 :
 UniqueEntityID
 {
-    return this.post.id;
+  return this.post.id;
 }
 ```
 
@@ -1211,26 +1361,26 @@ available in the build UI.
 
 ```groovy
 stage('Documentation') {
-    when {
-        expression { branch != "null" }
-    }
-    parallel {
-        stage('Generate tsdocs') {
-            steps {
-                echo 'Generating tsdocs...'
-                bat 'npm run docs:tsdocs'
+  when {
+    expression { branch != "null" }
+  }
+  parallel {
+    stage('Generate tsdocs') {
+      steps {
+        echo 'Generating tsdocs...'
+        bat 'npm run docs:tsdocs'
 
-                echo 'Archiving tsdocs...'
-                archiveArtifacts 'tsdocs/**'
+        echo 'Archiving tsdocs...'
+        archiveArtifacts 'tsdocs/**'
 
-                echo 'Publishing tsdocs...'
-                publish_html('tsdocs/', 'index.html', 'TSDocs Report')
-            }
-        }
-        stage('Generate swagger') {
-            ...
-        }
+        echo 'Publishing tsdocs...'
+        publish_html('tsdocs/', 'index.html', 'TSDocs Report')
+      }
     }
+    stage('Generate swagger') {
+      ...
+    }
+  }
 }
 ```
 
@@ -1244,9 +1394,9 @@ extracted from the `package.json`.
 ```json
 . . .
 "husky": {
-  "hooks": {
-    "pre-commit": "npm run build && && npm run docs:tsdocs && npm run docs:swagger && git add tsdocs && git add swagger_docs",
-    "pre-push": "npm run build "
+"hooks": {
+"pre-commit": "npm run build && && npm run docs:tsdocs && npm run docs:swagger && git add tsdocs && git add swagger_docs",
+"pre-push": "npm run build "
 }
 },
 . . .
@@ -1281,16 +1431,16 @@ const inputFiles = process.argv.slice(2);
 
 // Check if remains files to be searched
 if (inputFiles.length === 0) {
-    console.error("Please provide input Markdown files. Usage: node generate-pdf.mjs FILE1.md FILE2.md .... ");
-    process.exit(1);
+  console.error("Please provide input Markdown files. Usage: node generate-pdf.mjs FILE1.md FILE2.md .... ");
+  process.exit(1);
 }
 
 // Convert each md file to pdf, assigning the same name
 inputFiles.forEach((inputFile) => {
-    const outputFile = `${inputFile.replace(/\.[^/.]+$/, "")}.pdf`;
-    markdownpdf().from(inputFile).to(outputFile, function () {
-        console.log(`File converted to PDF! The converted file is ${outputFile}`);
-    });
+  const outputFile = `${inputFile.replace(/\.[^/.]+$/, "")}.pdf`;
+  markdownpdf().from(inputFile).to(outputFile, function () {
+    console.log(`File converted to PDF! The converted file is ${outputFile}`);
+  });
 });
 
 
@@ -1310,14 +1460,14 @@ the npm task and archives the generated pdf on Jenkins.
 
 ```groovy
 stage('Generate pdf') {
-    when {
-        expression { branch != "null" }
-    }
-    steps {
-        echo 'Generating pdf..'
-        bat 'npm run generate:pdf'
-        archiveArtifacts 'README.pdf'
-    }
+  when {
+    expression { branch != "null" }
+  }
+  steps {
+    echo 'Generating pdf..'
+    bat 'npm run generate:pdf'
+    archiveArtifacts 'README.pdf'
+  }
 }
 ```
 
@@ -1342,25 +1492,25 @@ The only file that is tolerable to not exists is the Self Assessment because it 
 import AdmZip from 'adm-zip';
 
 try {
-    const zip = new AdmZip();
-    const outputFile = "./submission_g016.zip";
-    zip.addLocalFile("./README.pdf", "");
-    zip.addLocalFile("./JenkinsFile", "");
-    zip.addLocalFolder("./swagger_docs/", "swagger-docs");
-    zip.addLocalFolder("./tsdocs/", "tsdocs");
-    zip.addLocalFolder("./integration_tests_artifacts/", "integration_tests_artifacts");
-    zip.addLocalFolder("./code_quality_artifacts/", "code_quality_artifacts");
-    zip.addLocalFolder("./unit_tests_artifacts/", "unit_tests_artifacts");
-    zip.addLocalFolder("./dist/", "dist");
-    try {
-        zip.addLocalFile("/self-assessment-g016.pdf", "");
-    } catch (e) {
-        console.warn(`The Self Assessment file was not found - Tolerable and ignored.`);
-    }
-    zip.writeZip(outputFile);
-    console.log(`Created ${outputFile} successfully`);
+  const zip = new AdmZip();
+  const outputFile = "./submission_g016.zip";
+  zip.addLocalFile("./README.pdf", "");
+  zip.addLocalFile("./JenkinsFile", "");
+  zip.addLocalFolder("./swagger_docs/", "swagger-docs");
+  zip.addLocalFolder("./tsdocs/", "tsdocs");
+  zip.addLocalFolder("./integration_tests_artifacts/", "integration_tests_artifacts");
+  zip.addLocalFolder("./code_quality_artifacts/", "code_quality_artifacts");
+  zip.addLocalFolder("./unit_tests_artifacts/", "unit_tests_artifacts");
+  zip.addLocalFolder("./dist/", "dist");
+  try {
+    zip.addLocalFile("/self-assessment-g016.pdf", "");
+  } catch (e) {
+    console.warn(`The Self Assessment file was not found - Tolerable and ignored.`);
+  }
+  zip.writeZip(outputFile);
+  console.log(`Created ${outputFile} successfully`);
 } catch (e) {
-    throw new Error(`Something went wrong: ${e.message}`);
+  throw new Error(`Something went wrong: ${e.message}`);
 }
 ```
 
@@ -1377,28 +1527,37 @@ With the creation of the npm task, in the pipeline what is necessary to do is to
 
 ```groovy
 stage('Generate zip') {
-          when {
-              expression { branch != "null" && rollback.action != "rollback" }
-          }
-          steps {
-              echo 'Generating zip..'
-              execute_command('npm run generate:submission-zip')
-              archiveArtifacts "$submission_zip_name"
-          }
-      }
+  when {
+    expression { branch != "null" && rollback.action != "rollback" }
+  }
+  steps {
+    echo 'Generating zip..'
+    execute_command('npm run generate:submission-zip')
+    archiveArtifacts "$submission_zip_name"
+  }
+}
 ```
 
 ## Production SGBD
 
-The aim is to create a mechanism that makes it possible to have a production database that is independent and isolated from the application. In this sense, the application should no longer be responsible for configuring or initializing the database, as this is the responsibility of other parties, so the application in production mode will only connect to this database.
+The aim is to create a mechanism that makes it possible to have a production database that is independent and isolated
+from the application. In this sense, the application should no longer be responsible for configuring or initializing the
+database, as this is the responsibility of other parties, so the application in production mode will only connect to
+this database.
 
-For this solution, the docker-compose strategy was used, in which there are three components that form part of the database. One will be MySQL to act as the main DBMS and the other Redis To complement this, there is also a visualization tool
+For this solution, the docker-compose strategy was used, in which there are three components that form part of the
+database. One will be MySQL to act as the main DBMS and the other Redis To complement this, there is also a
+visualization tool
 
-One key step involved changing the tags of both databases (MySQL and Redis) to specific versions. For Redis, a tag was selected without stringent criteria. However, for MySQL, a shift to an older tag was necessary, as the authentication method used in versions greater than 8 is deprecated. The choice of fixed tags is advantageous for maintaining control over surprise factors, managing migrations, and ensuring system stability.
+One key step involved changing the tags of both databases (MySQL and Redis) to specific versions. For Redis, a tag was
+selected without stringent criteria. However, for MySQL, a shift to an older tag was necessary, as the authentication
+method used in versions greater than 8 is deprecated. The choice of fixed tags is advantageous for maintaining control
+over surprise factors, managing migrations, and ensuring system stability.
 
 ### Docker-compose file
 
-Here is the code snippet from the Docker Compose file, illustrating the three necessary services: both databases and the visualization tool.
+Here is the code snippet from the Docker Compose file, illustrating the three necessary services: both databases and the
+visualization tool.
 
 ```yml
   ddd_forum_mysql_prod_1:
@@ -1449,47 +1608,74 @@ Here is the code snippet from the Docker Compose file, illustrating the three ne
 
 ```
 
-For MySQL, the strategy involved creating a script containing the primary schema and executing it during the database initialization. This approach eliminates the need for a dependency on Sequelize, the process is handled 'natively'. To achieve this, it is necessary to copy the script to the docker-entrypoint-initdb.d directory, where it will run during startup. Above is a part of that script.
+For MySQL, the strategy involved creating a script containing the primary schema and executing it during the database
+initialization. This approach eliminates the need for a dependency on Sequelize, the process is handled 'natively'. To
+achieve this, it is necessary to copy the script to the docker-entrypoint-initdb.d directory, where it will run during
+startup. Above is a part of that script.
 
 ```sql
 CREATE TABLE IF NOT EXISTS member
 (
-    member_id      char(36) COLLATE latin1_bin        NOT NULL,
-    member_base_id char(36) COLLATE latin1_bin        NOT NULL,
-    reputation     int      DEFAULT 0                 NOT NULL,
-    created_at     datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at     datetime DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (member_id, member_base_id),
-    CONSTRAINT member_ibfk_1
-        FOREIGN KEY (member_base_id) REFERENCES base_user (base_user_id)
-            ON UPDATE CASCADE ON DELETE CASCADE
-);
+  member_id char
+(
+  36
+) COLLATE latin1_bin NOT NULL,
+  member_base_id char
+(
+  36
+) COLLATE latin1_bin NOT NULL,
+  reputation int DEFAULT 0 NOT NULL,
+  created_at datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  updated_at datetime DEFAULT CURRENT_TIMESTAMP NOT NULL ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY
+(
+  member_id,
+  member_base_id
+),
+  CONSTRAINT member_ibfk_1
+  FOREIGN KEY
+(
+  member_base_id
+) REFERENCES base_user
+(
+  base_user_id
+)
+                                                         ON UPDATE CASCADE
+                                                         ON DELETE CASCADE
+  );
 ```
 
 In order to start this container, is necessary to run the following commnad in the same folder:
+
 ```ts
-docker-compose -f ,/docker-compose-prod.yml up -d
+docker - compose - f , /docker-compose-prod.yml up -d
 ```
 
 ### Alternatives
 
-The SGBD strategy could be use a cloud provider, like [Azure]() where we could user a remote database that is maintain by others entities. We could also use a virtual machine.
-
+The SGBD strategy could be use a cloud provider, like [Azure]() where we could user a remote database that is maintain
+by others entities. We could also use a virtual machine.
 
 ### Visualization tool
-The visualization tool of choice is [DBGate](https://dbgate.org/), a database client solution capable of connecting to the database on startup through environment variables using Docker compose, simplifying the connection process. Additionally, there's an option to connect via the web to any database when environment variables are null. To optimize connection time for this scenario, specific environment configurations were dedicated. It's worth noting that securing the associated port is currently pending.
 
-As evident in the docker-compose.yml, DBGate will connect to the reverse proxy due to the existence of two databases. Consequently, the reverse proxy will redirect to the specific database
+The visualization tool of choice is [DBGate](https://dbgate.org/), a database client solution capable of connecting to
+the database on startup through environment variables using Docker compose, simplifying the connection process.
+Additionally, there's an option to connect via the web to any database when environment variables are null. To optimize
+connection time for this scenario, specific environment configurations were dedicated. It's worth noting that securing
+the associated port is currently pending.
 
+As evident in the docker-compose.yml, DBGate will connect to the reverse proxy due to the existence of two databases.
+Consequently, the reverse proxy will redirect to the specific database
 
 #### Usage
 
-This is being expose on the port 9000,  So accessing the endpoint we will see the UI. Inside of this exists the database and the tables.
-
+This is being expose on the port 9000, So accessing the endpoint we will see the UI. Inside of this exists the database
+and the tables.
 
 ![img](./images/dbgate-ui.png)
 
 We can:
+
 - Generate the diagram clicking: right click in database -> show diagram.
 - Add rows -> double left click in a table -> click new row -> new row.
 - Delete table -> right click in table -> drop table
@@ -1504,21 +1690,46 @@ We can:
 
 ##### Version 1
 
-The initial deployment strategy involved a straightforward copy-and-replace approach, leading to a noticeable downtime during the transition from stopping the current container to launching a new one with an updated application image. This method did not address any database schema changes, lacked support for upgrades and downgrades, container images pointed to the latest version, and did not provide rollback capabilities. Although short-lived, this version serves as a starting point to transparently document the evolution of the deployment process.
+The initial deployment strategy involved a straightforward copy-and-replace approach, leading to a noticeable downtime
+during the transition from stopping the current container to launching a new one with an updated application image. This
+method did not address any database schema changes, lacked support for upgrades and downgrades, container images pointed
+to the latest version, and did not provide rollback capabilities. Although short-lived, this version serves as a
+starting point to transparently document the evolution of the deployment process.
 
 ![Alt text](./images/deployment_v1.png)
 
 ##### Version 2
 
-The upgraded version incorporated a reverse proxy, resembling a blue/green deployment model. NGINX was configured as the reverse proxy, redirecting traffic to the desired container. For instance, if "prod_1" was running, NGINX directed traffic to that container, enabling users to access the application. In simple terms, during each deployment, NGINX redirected traffic to the new container, facilitating access to the updated application without having a downtime like in version 1.
+The upgraded version incorporated a reverse proxy, resembling a blue/green deployment model. NGINX was configured as the
+reverse proxy, redirecting traffic to the desired container. For instance, if "prod_1" was running, NGINX directed
+traffic to that container, enabling users to access the application. In simple terms, during each deployment, NGINX
+redirected traffic to the new container, facilitating access to the updated application without having a downtime like
+in version 1.
 
-However, despite these improvements, several issues persisted from the initial version. Notably, it still lacked support for database schema changes and the ability to revert to a previous stable state, also, container images still pointed to the latest version. Additionally, shortcomings included the absence of parallel stages in the deployment pipeline, resulting in longer execution times. Furthermore, the deployment process lacked crucial elements such as smoke tests, which are essential to ensuring the correct functioning of the application before routing live traffic to it. Addressing these issues remained pivotal for achieving a more robust and efficient deployment strategy.
+However, despite these improvements, several issues persisted from the initial version. Notably, it still lacked support
+for database schema changes and the ability to revert to a previous stable state, also, container images still pointed
+to the latest version. Additionally, shortcomings included the absence of parallel stages in the deployment pipeline,
+resulting in longer execution times. Furthermore, the deployment process lacked crucial elements such as smoke tests,
+which are essential to ensuring the correct functioning of the application before routing live traffic to it. Addressing
+these issues remained pivotal for achieving a more robust and efficient deployment strategy.
 
 ![Alt text](./images/deployment_v2.png)
 
 ##### Version 3
 
-The current version of the deployment stage reflects significant enhancements and lessons learned from prior iterations. Notably, a blue/green deployment strategy was implemented for both containers running the application and databases. For databases, this involves transitioning a running MySQL container into read mode, copying the data, and launching a new container with the replicated data during each deployment. To address schema changes, the version introduced the use of Flyway, enabling seamless schema upgrades and downgrades. The capability to revert to the last stable state, including both schema and data handling, was also incorporated. A pivotal addition to this version is the implementation of smoke tests. These tests, conducted in layers targeting the MySQL database, backend, and frontend, ensure that NGINX only redirects traffic if the newly deployed containers pass the tests. Furthermore, parallel stages were introduced to optimize the pipeline's efficiency. For instance, both application and database containers start concurrently, and similar parallelism is applied during container shutdown. Additionally, this version accommodates changes in the data visualization tool. Given the potential database switching during deployments, NGINX was configured to redirect the tool, dbgate, to the correct database. This adjustment ensures uninterrupted database visualization, eliminating downtime during deployment transitions.
+The current version of the deployment stage reflects significant enhancements and lessons learned from prior iterations.
+Notably, a blue/green deployment strategy was implemented for both containers running the application and databases. For
+databases, this involves transitioning a running MySQL container into read mode, copying the data, and launching a new
+container with the replicated data during each deployment. To address schema changes, the version introduced the use of
+Flyway, enabling seamless schema upgrades and downgrades. The capability to revert to the last stable state, including
+both schema and data handling, was also incorporated. A pivotal addition to this version is the implementation of smoke
+tests. These tests, conducted in layers targeting the MySQL database, backend, and frontend, ensure that NGINX only
+redirects traffic if the newly deployed containers pass the tests. Furthermore, parallel stages were introduced to
+optimize the pipeline's efficiency. For instance, both application and database containers start concurrently, and
+similar parallelism is applied during container shutdown. Additionally, this version accommodates changes in the data
+visualization tool. Given the potential database switching during deployments, NGINX was configured to redirect the
+tool, dbgate, to the correct database. This adjustment ensures uninterrupted database visualization, eliminating
+downtime during deployment transitions.
 
 ![Alt text](./images/deployment_v3.png)
 
@@ -1532,58 +1743,92 @@ The image below shows a deployment aimed at reverting to a prior state.
 
 #### Deployment triggers
 
-Efficiently triggering our continuous deployment pipeline is a critical element for aligning our strategy with the Git Flow model. As mentioned earlier, deployments are made whenever new work arrives in the master branch. Given that our codebase resides on GitHub, we can take advantage of GitHub's capability to configure webhooks for specific actions within the repository. This allows us to seamlessly configure Jenkins to be triggered by [GitHub webhooks](https://docs.github.com/pt/webhooks), ensuring that the deployment stage is only executed when it is supposed to. To acomplish this, the [Generic Webhook Trigger](https://plugins.jenkins.io/generic-webhook-trigger/) plugin was employed to access the request data within the pipeline, providing a simple payload extraction from requests sent to Jenkins.
+Efficiently triggering our continuous deployment pipeline is a critical element for aligning our strategy with the Git
+Flow model. As mentioned earlier, deployments are made whenever new work arrives in the master branch. Given that our
+codebase resides on GitHub, we can take advantage of GitHub's capability to configure webhooks for specific actions
+within the repository. This allows us to seamlessly configure Jenkins to be triggered
+by [GitHub webhooks](https://docs.github.com/pt/webhooks), ensuring that the deployment stage is only executed when it
+is supposed to. To acomplish this, the [Generic Webhook Trigger](https://plugins.jenkins.io/generic-webhook-trigger/)
+plugin was employed to access the request data within the pipeline, providing a simple payload extraction from requests
+sent to Jenkins.
 
-Pipeline triggers can be performed by simply sending an http request to this endpoint: ```http://<username>:<jenkins-api-key>@<jenkins-host>/generic-webhook-trigger/invoke```
+Pipeline triggers can be performed by simply sending an http request to this
+endpoint: ```http://<username>:<jenkins-api-key>@<jenkins-host>/generic-webhook-trigger/invoke```
 
-The following table specifies how the pipeline is triggered by the GitHub webhooks and how it executes based on the payload sent in the HTTP webhook request.
+The following table specifies how the pipeline is triggered by the GitHub webhooks and how it executes based on the
+payload sent in the HTTP webhook request.
 
-| Pull Request Event | Checkout Action | Deployment Trigger |
-|-|-|-|
-| Pull Request Opened| Checkout to the head branch of the pull request | No deployment |
-| Pull Request Closed and Merged | Checkout to the base branch of the pull request | No deployment |
-| Pull Request Closed and Merged (Base Branch is Master)| Checkout to the base branch of the pull request (master) | Trigger deployment |
+| Pull Request Event                                     | Checkout Action                                          | Deployment Trigger |
+|--------------------------------------------------------|----------------------------------------------------------|--------------------|
+| Pull Request Opened                                    | Checkout to the head branch of the pull request          | No deployment      |
+| Pull Request Closed and Merged                         | Checkout to the base branch of the pull request          | No deployment      |
+| Pull Request Closed and Merged (Base Branch is Master) | Checkout to the base branch of the pull request (master) | Trigger deployment |
 
 #### Recover to the last "good" state
 
-Rolling back to a previous stable state is considered when a deployment has been completed, and after a certain period (n time), an issue is identified in the production environment, leading to the need to revert to an older and more reliable version. As previously noted, the pipeline orchestrates execution based on payloads received from GitHub webhooks. The rollback process, although performed manually by a human, follows a similar procedure. To initiate a rollback, a pipeline trigger can be easily performed by sending an HTTP request to the URL mentioned earlier, including the specific payload as described.
+Rolling back to a previous stable state is considered when a deployment has been completed, and after a certain period (
+n time), an issue is identified in the production environment, leading to the need to revert to an older and more
+reliable version. As previously noted, the pipeline orchestrates execution based on payloads received from GitHub
+webhooks. The rollback process, although performed manually by a human, follows a similar procedure. To initiate a
+rollback, a pipeline trigger can be easily performed by sending an HTTP request to the URL mentioned earlier, including
+the specific payload as described.
 
 ```json
 {
-    "action": "rollback", 
-    "rollback_migration_v": "V2",
-    "image": "380_2023-12-16_21h57"
+  "action": "rollback",
+  "rollback_migration_v": "V2",
+  "image": "380_2023-12-16_21h57"
 }
 ```
 
-The `action` field serves as a directive for the pipeline, signaling a "rollback deployment." When set to this value, all stages, except for the deployment stage, are bypassed. 
+The `action` field serves as a directive for the pipeline, signaling a "rollback deployment." When set to this value,
+all stages, except for the deployment stage, are bypassed.
 
-The `rollback_migration_v` field triggers the execution of the migration script specifically in response to any changes in the database schema. Further details on this functionality will be elaborated in the next topic. (Leaving this field blank will not initiate any schema migration)
+The `rollback_migration_v` field triggers the execution of the migration script specifically in response to any changes
+in the database schema. Further details on this functionality will be elaborated in the next topic. (Leaving this field
+blank will not initiate any schema migration)
 
 The `image` field specifies the docker image to be used when running the new container with the application.
 
 #### Database schema upgrading and downgrading
 
-Since newer application versions with new features require database schema changes, it becomes imperative to manage database schema alterations in production environments. This process was achieved with the help of [Flyway](https://flywaydb.org/), which offers a straightforward mechanism for executing SQL scripts.
+Since newer application versions with new features require database schema changes, it becomes imperative to manage
+database schema alterations in production environments. This process was achieved with the help
+of [Flyway](https://flywaydb.org/), which offers a straightforward mechanism for executing SQL scripts.
 
-Flyway operates on a straightforward principle where a designated directory is defined containing migration scripts formatted as `V1__some_name.sql`, `V2__script.sql`, and so forth. When a new script version is placed inside a predifined the directory, executing the flyway migrate command will automatically trigger its execution. Although the correct way to operate with flyway was described, the feature for donwgrading a schema version is not available on the free version. Another way to accomplish "schema donwgrading" with flyway is by treating rollback scripts as if they were forward scripts (idea sourced from [here](https://www.baeldung.com/flyway-roll-back)).
+Flyway operates on a straightforward principle where a designated directory is defined containing migration scripts
+formatted as `V1__some_name.sql`, `V2__script.sql`, and so forth. When a new script version is placed inside a
+predifined the directory, executing the flyway migrate command will automatically trigger its execution. Although the
+correct way to operate with flyway was described, the feature for donwgrading a schema version is not available on the
+free version. Another way to accomplish "schema donwgrading" with flyway is by treating rollback scripts as if they were
+forward scripts (idea sourced from [here](https://www.baeldung.com/flyway-roll-back)).
 
-To accomplish this, a script (`pipeline_scripts/migration_version_handler.py`) was developed to create an abstraction from the flyway schema version. Whenever it is needed to execute a new migration, two files must be placed inside the `flyway/migrations` directory, one responsible for upgrading the database schema and another to downgrade the schema when necessary.
+To accomplish this, a script (`pipeline_scripts/migration_version_handler.py`) was developed to create an abstraction
+from the flyway schema version. Whenever it is needed to execute a new migration, two files must be placed inside
+the `flyway/migrations` directory, one responsible for upgrading the database schema and another to downgrade the schema
+when necessary.
 
-Migrations during the deployment are triggered depending on the content of `flyway/migrate-conf.json`. The file contains a flag that "lets Jenkins know" if he has to execute a migration or not. In the case of a "rollback deployment", the version of the migration script goes on the payload, which leads to the execution of the respective rollback script.
+Migrations during the deployment are triggered depending on the content of `flyway/migrate-conf.json`. The file contains
+a flag that "lets Jenkins know" if he has to execute a migration or not. In the case of a "rollback deployment", the
+version of the migration script goes on the payload, which leads to the execution of the respective rollback script.
 
-As ilustrated in the image below, the initial stage comprises two migration files - one for schema upgrading and another for schema downgrading. When the pipeline executes a new deployment with the migration option set to true the following steps will be executed.
+As ilustrated in the image below, the initial stage comprises two migration files - one for schema upgrading and another
+for schema downgrading. When the pipeline executes a new deployment with the migration option set to true the following
+steps will be executed.
 
 - pipeline executes the script `pipeline_scripts/migration_version_handler.py`
-- the script copies the most recent forward migration script (V2_forward.sql) and places it inside a temporary directory, adhering to correct naming conventions and versioning (obtained by fetching it from Flyway).
-- pipeline executes the migration with a flyway docker container in "--rm" mode (The --rm flag tells the Docker Daemon to clean up the container and remove the file system after the container exits)
+- the script copies the most recent forward migration script (V2_forward.sql) and places it inside a temporary
+  directory, adhering to correct naming conventions and versioning (obtained by fetching it from Flyway).
+- pipeline executes the migration with a flyway docker container in "--rm" mode (The --rm flag tells the Docker Daemon
+  to clean up the container and remove the file system after the container exits)
 - the tmp directory is deleted (the temporary directory is illustrated after the migration for a clearer explanation.).
 
 ![Alt text](./images//migrations_1.png)
 
-
-As evident in the image below, after rolling back from version 2 (effectively reverting to version 1) the current Flyway version is displayed as 3. The same reasoning can be applied as other migration scripts are executed.
+As evident in the image below, after rolling back from version 2 (effectively reverting to version 1) the current Flyway
+version is displayed as 3. The same reasoning can be applied as other migration scripts are executed.
 
 ![Alt text](./images//migrations_2.png)
 
-Additionally, it's important to highlight that migration scripts crafted by developers are implemented with the consideration that no data deletion occurs.
+Additionally, it's important to highlight that migration scripts crafted by developers are implemented with the
+consideration that no data deletion occurs.
