@@ -289,6 +289,17 @@ has and what was the work done in it. For example:
 
 **#12 Feature - Listing popular posts complete**
 
+### Maturity Model classification
+
+| Aspect | Level | Details |
+| ------ | ----- |-------- |
+| Build Management and CI       | 0     | We utilize a pipeline that triggers builds and conducts tests. The ability to manually initiate a trigger enables us to force the rebuilding of a specific build. Our artifacts are stored on DockerHub.                      |
+| Environments and deployment   | 0    | Our pipeline incorporates a deployment stage that autonomously deploys the application in a cost-effective manner and application versions are stored in dockerhub |
+| Release management Compliance | 0     | It's challenging to track requirements for releases, and there is limited automation in the release process.                                                               |
+| Testing                       | 0     | Tests run autonomously in the pipeline, allowing developers to check if they passed or not.                                                                                |
+| Data management               | 0     | Migrations are executed by triggering the pipeline using Flyway, making them automated script executions.                                                                  |
+| Configuration management      | 0     | We use Git as version control where everything is stored.    
+ 
 ## X. Code Quality and Integration Tests
 
 > Rui Neto (1230211) was the student responsible for this specific concern.
