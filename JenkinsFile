@@ -23,6 +23,14 @@ def execute_command(String command) {
     }
 }
 
+def copy_env() {
+    if (isUnix()) {
+        execute_command("cp .env.template .env")
+    } else {
+        execute_command("copy .env.template .env")
+    }
+}
+
 def command_script_status(String command) {
     if (isUnix()) {
         return sh(script: "$command", returnStatus: true)
@@ -218,6 +226,8 @@ pipeline {
                 expression { branch != "null" && rollback.action != "rollback" }
             }
             steps {
+                copy_env()
+
                 echo 'Installing...'
                 execute_command('npm install')
 
@@ -424,6 +434,10 @@ pipeline {
             }
             post {
                 failure {
+                    //put db back in read-write
+                    execute_command(""" 
+                    docker exec -i ddd_forum_mysql_$blue_green_state.currentProd mysql -uroot -prootpwd -e "SET GLOBAL read_only = 0; UNLOCK TABLES;"
+                    """)
                     stop_and_remove_container(blue_green_state.newProd)
                     stop_and_remove_container("ddd_forum_mysql_$blue_green_state.newProd")
                 }

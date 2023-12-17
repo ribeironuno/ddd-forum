@@ -37,7 +37,7 @@ services:
 
   ddd_forum_redis:
     image: redis:6.0.15
-    container_name: ddd_forum_redis
+    container_name: ddd_forum_redis_prod
     networks:
       - ddd_forum_network
     ports:
