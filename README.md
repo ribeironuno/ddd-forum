@@ -219,7 +219,7 @@ Stop the backend by hitting Ctrl+C in the terminal where the backend is running.
 
 # REPORT GROUP 16
 
-## X. Branching model
+## 1. Branching model
 
 **Git flow** is a Git branching model that involves the use of multiple branches with very specific roles assigned. On
 the **Master** branch, each commit has a tag with a version number that represents an official release. The **Develop**
@@ -234,7 +234,7 @@ gets merged into master and tagged with a version number. **HotFix** branches as
 
 ![Branching model](./images/branching-model.png)
 
-### X.1. Branch naming
+### 1.1. Branch naming
 
 A git branch name should start with a category:
 
@@ -257,7 +257,7 @@ The next branches doesn't follow the chosen branch naming.
 - **dev** (forked from **master** → merged into **master**)
 - **master**
 
-### X.2. Keeping the branch history clean
+### 1.2. Keeping the branch history clean
 
 Let's imagine the following scenario where the work from **feature** branch must be merged into **dev**.
 
@@ -273,7 +273,7 @@ merge from branch **feature** into branch **dev**. The merge commit is shown in 
 ![Branching tree 2](./images/branching-tree2.png)
 
 Avoiding three-way merges can be done with the help of git rebase. When rebasing branch **dev** into **feature** means
-that we want to shift the begining of the **feature** branch to the tip of the **dev** branch. With this, we are
+that we want to shift the beginning of the **feature** branch to the tip of the **dev** branch. With this, we are
 rewriting the history of our **feature** branch. This must be only performed on a non-shared branch.
 When doing this, we are forcing the fast-forward merge.
 
@@ -281,7 +281,7 @@ When doing this, we are forcing the fast-forward merge.
 
 `git rebase dev`
 
-(Solve conflits)
+(Solve conflicts)
 
 `git add .`
 
@@ -296,7 +296,7 @@ After performing a `git merge feature` (assuming that the current checked out br
 
 ![Branching tree 4](./images/branching-tree4.png)
 
-### X.3. Commits messages rules
+### 1.3. Commits messages rules
 
 The commits messages must start with #<issue_number> followed by a specific and understandable message for what the
 commit
@@ -304,7 +304,7 @@ has and what was the work done in it. For example:
 
 **#12 Feature - Listing popular posts complete**
 
-### Maturity Model classification
+## 2. Maturity Model classification
 
 | Aspect                        | Level | Details                                                                                                                                                                                                  |
 |-------------------------------|-------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -315,13 +315,11 @@ has and what was the work done in it. For example:
 | Data management               | 0     | Migrations are executed by triggering the pipeline using Flyway, making them automated script executions.                                                                                                |
 | Configuration management      | 0     | We use Git as version control where everything is stored.                                                                                                                                                
 
-### Build pipeline history
-
-## Build pipeline history
+## 3. Pipeline build history
 
 In this section it will show the build pipeline progress throw the time.
 
-### 'Initial' pipeline build
+### 3.1. 'Initial' pipeline build
 
 Bellow is the first pipeline build.
 
@@ -352,20 +350,20 @@ called `odsoft_ssh_key`. The pipeline was manually triggered and specifically ta
 process, it was essential to rename the pipeline according to the case requirements. At this stage, there were no
 parallelization implemented in the pipeline.
 
-### 'Middle' pipeline build
+### 3.2. 'Middle' pipeline build
 
 Bellow is the 'middle' pipeline build.
 
 ![img](./images/build_history_2.png)
 
 At this stage of the pipeline, some valuable stages have been introduced, focusing on code analysis and documentation
-generation. There is also an initial consideration for performance when parallelizing tasks, as seen in the
+generation. There is also an initial consideration for performance when parallelize tasks, as seen in the
 documentation generation process with the Swagger and TSDoc.
 
 While the checkout process is still manual and directed to a specific branch, like the previous one, there is some
 progress, as deployment tasks now include a copy/replace operation.
 
-### 'Final' pipeline build
+### 3.3. 'Final' pipeline build
 
 Bellow is the first pipeline build.
 
@@ -379,18 +377,18 @@ Notably, the checkout process has been refined, moving away from a focused branc
 approach. Instead, it now utilizes a trigger and webhooks strategy.
 The detailed explanation of this strategy is provided throughout the document.
 In essence, for each activity in the repository, a pipeline is triggered, and
-conditional logic determines which steps to execute based on the context, or even ingores
+conditional logic determines which steps to execute based on the context, or even ignores
 the all execution of the pipeline.
 
-## X. Code Quality and Integration Tests
+## 4. Code Quality and Integration Tests (Concern 2.3)
 
-> Rui Neto (1230211) was the student responsible for this specific concern.
+> Author: 1230211@isep.ipp.pt (Rui Jorge Machado Neto)
 
-### X.1. Pipeline concern design
+### 4.1. Pipeline concern design
 
 ![Pipeline stages design](images/pipeline_design_concern_2_3.png)
 
-### X.2. Code quality
+### 4.2. Code quality
 
 Code quality is a crucial aspect of software development that directly impacts the reliability, maintainability, and
 overall success of a project. It refers to the degree to which a codebase adheres to best practices, standards, and is
@@ -417,7 +415,7 @@ provides configurable rules to enforce coding standards.
 Its integration into our development workflow helped create a proactive approach to code quality, aligning with best
 practices.
 
-#### X.2.1. Code quality rules
+#### 4.2.1. Code quality rules
 
 The following code is located in file ```.eslintrc.json``` inside root directory. This file is responsible for defining
 the set of rules needed for the code to be healthy.
@@ -463,7 +461,7 @@ the set of rules needed for the code to be healthy.
 }
 ```
 
-#### X.2.1.1. capitalized-comments
+#### 4.2.1.1. capitalized-comments
 
 Comments are useful for leaving information for future developers. In order for that information to be useful and not
 distracting, it is sometimes desirable for comments to follow a particular style. Many developers would agree that a
@@ -477,7 +475,7 @@ This rule is set to require a non-lowercase letter at the beginning of comments.
 **ignoreConsecutiveComments:** the rule will not report on a comment which violates the rule, as long as the comment
 immediately follows another comment.
 
-#### X.2.1.2. eqeqeq
+#### 4.2.1.2. eqeqeq
 
 It is considered good practice to use the type-safe equality operators === and !== instead of their regular
 counterparts == and !=. The reason for this is that == and != do type coercion which follows the rather obscure Abstract
@@ -493,20 +491,20 @@ This rule is aimed at eliminating the type-unsafe equality operators.
 * Evaluating the value of typeof;
 * Comparing against null.
 
-#### X.2.1.3. max-classes-per-file
+#### 4.2.1.3. max-classes-per-file
 
 Files containing multiple classes can often result in a less navigable and poorly structured codebase. Best practice is
 to keep each file limited to a single responsibility.
 
 This rule enforces that each file may contain only a particular number of classes and no more.
 
-#### X.2.1.4. getter-return
+#### 4.2.1.4. getter-return
 
 The get syntax binds an object property to a function that will be called when that property is looked up.
 
 This rule enforces that a return statement is present in property getters.
 
-#### X.2.1.5. for-direction
+#### 4.2.1.5. for-direction
 
 Enforce "for" loop update clause moving the counter in the right direction
 
@@ -518,14 +516,14 @@ This rule forbids for loops where the counter variable changes in such a way tha
 For example, if the counter variable is increasing (i.e. i++) and the stop condition tests that the counter is greater
 than zero (i >= 0) then the loop will never exit.
 
-#### X.2.1.6. no-duplicate-imports
+#### 4.2.1.6. no-duplicate-imports
 
 Using a single import statement per module will make the code clearer because we can see everything being imported from
 that module on one line.
 
 This rule requires that all imports from a single module that can be merged exist in a single import statement.
 
-#### X.2.1.7. no-self-compare
+#### 4.2.1.7. no-self-compare
 
 Comparing a variable against itself is usually an error, either a typo or refactoring error. It is confusing and may
 potentially introduce a runtime error.
@@ -537,24 +535,24 @@ the reader of the code to determine the intent of self comparison.
 This error is raised to highlight a potentially confusing and potentially pointless piece of code. There are almost no
 situations in which we would need to compare something to itself.
 
-#### X.2.1.8. no-empty
+#### 4.2.1.8. no-empty
 
-Empty block statements, while not technically errors, usually occur due to refactoring that wasn’t completed. They can
+Empty block statements, while not technically errors, usually occur due to refactoring that was not completed. They can
 cause confusion when reading code.
 
 This rule disallows empty block statements. This rule ignores block statements which contain a comment (for example, in
 an empty catch or finally block of a try statement to indicate that execution should continue regardless of errors).
 
-#### X.2.2. Applying ESLint tool
+#### 4.2.2. Applying ESLint tool
 
-To use the ESLint tool, we created a script inside ```package.json``` called ```check:code```. This script is resposible
+To use the ESLint tool, we created a script inside ```package.json``` called ```check:code```. This script is responsible
 for generate an HTML report inside the directory ```./code_quality_artifacts```.
 
 ```json
 "check:code": "eslint dist -f node_modules/eslint-detailed-reporter/lib/detailed.js -o code_quality_artifacts/eslint_report.html"
 ```
 
-#### X.2.3. Code quality stage addition to pipeline
+#### 4.2.3. Code quality stage addition to pipeline
 
 Now, to check the code quality in the pipeline, we just added the script created before to
 the  ```stage('Code Quality Analysis')```.
@@ -611,7 +609,7 @@ The publishHTML uses a Nested Object that has the following values:
 - **reportFiles**: The file(s) to provide links inside the report directory;
 - **reportName**: The name of the report to display for the build/project, such as "Code Coverage".
 
-#### X.2.4. Code quality analysis - Before vs After
+#### 4.2.4. Code quality analysis - Before vs After
 
 Before the refactor, the code exhibited a lack of adherence to any defined coding standards. However, following the
 implementation of ESLint, a remarkable transformation took place.
@@ -630,7 +628,7 @@ code.
 
 ![Code quality analysis after](images/code_quality_analysis_after.png)
 
-#### X.2.5. Alternative to ESLint - Prettier
+#### 4.2.5. Alternative to ESLint - Prettier
 
 **Prettier** is a code formatter that automatically analyzes and restructures code to adhere to a consistent style, thus
 eliminating debates over code formatting. It supports a multitude of programming languages, making it a versatile
@@ -658,13 +656,13 @@ Configurability:
 It's worth noting that ESLint and Prettier are often used together to complement each other. ESLint handles static
 analysis and identifies potential issues, while Prettier ensures a consistent and aesthetically pleasing code format.
 
-### X.3. Integration Tests
+### 4.3. Integration Tests
 
 Integration testing is a crucial phase in the software development lifecycle that aims to validate the interactions and
 interfaces between different components of a system. In this case, the main goal of our integration tests was to verify
 the accuracy of the API (Application Programming Interface).
 
-#### X.3.1. Integration Tests Thresholds
+#### 4.3.1. Integration Tests Thresholds
 
 To complete this process, the chosen tool was **Jest**.
 The following dependencies were already included in ```package.json```.
@@ -688,7 +686,7 @@ The following code is located in file ```jest_integration.config.js``` inside ro
 whole configuration of the integration tests, including the thresholds that define if the integration tests results are
 healthy or not.
 
-```json
+```js
 module.exports = {
   "transform": {
     "^.+\\.ts?$": "ts-jest"
@@ -743,7 +741,7 @@ that, better than coverage all the code, is to focus on covering critical paths 
 high overall code coverage percentage is a positive goal, it's equally crucial to prioritize testing the new developed
 features.
 
-#### X.3.2. Applying Jest tool
+#### 4.3.2. Applying Jest tool
 
 To use the Jest tool for integration testing, we created a script inside ```package.json``` called ```test:api```. This
 script is responsible
@@ -753,7 +751,7 @@ for test and generate the HTML reports inside the directory ```./integration_tes
     "test:api": "npm run db:delete:dev && npm run db:create:dev && npm run migrate:dev && jest --coverage --config=\"jest_integration.config.js\" --coverageDirectory=\"./integration_tests_artifacts/coverage\" --testPathPattern=\"/api\" --coverageReporters=\"text\" --coverageReporters=\"html\" --coverageReporters=\"json\""
 ```
 
-#### X.2.3. Integration Tests addition to pipeline
+#### 4.3.3. Integration Tests addition to pipeline
 
 Now, to run the integration tests in the pipeline, we added the script created before to
 the  ```stage('Integration Tests')```.
@@ -796,7 +794,7 @@ stage('Integration Tests') {
 }
 ```
 
-#### X.2.3.1. Decomposition of this stage
+#### 4.3.3.1. Decomposition of this stage
 
 > execute_command('docker compose -f docker-compose-integration.yml up -d')
 
@@ -810,7 +808,7 @@ This command is responsible to build the application docker image.
 > execute_command("docker run -d --name ddd_forum_app --network ddd_forum_network_integration
 > simaosantos1230212/ddd_forum:$BUILD")
 
-After the image is built, we use this command to run the image inseide ```ddd_forum_network_integration``` network.
+After the image is built, we use this command to run the image inside ```ddd_forum_network_integration``` network.
 
 > sleep time: 30, unit: 'SECONDS'
 
@@ -830,7 +828,7 @@ Finally, we run the tests inside the container.
 - If the tests **fail**, we copy the artifacts from the container, publish them, destroy all the containers used to run
   the integration tests, and the pipeline fails.
 
-#### X.2.4. Integration Tests - Before vs After
+#### 4.3.4. Integration Tests - Before vs After
 
 The integration tests landscape was characterized by a limited scope, encompassing essential scenarios within the
 software application. The suite was relatively smaller, focusing primarily on just create a user and get posts. As a
@@ -867,13 +865,13 @@ shown below.
 - [X] how many tags does a user has
 - [X] how many tags does a post has
 
-#### X.2.5. Alternative to Jest - Mocha
+#### 4.3.5. Alternative to Jest - Mocha
 
 **Mocha** is a feature-rich JavaScript test framework running on Node.js and in the browser,
 making asynchronous testing "simple and fun". Mocha tests run serially, allowing for flexible and
 accurate reporting, while mapping uncaught exceptions to the correct test cases.
 
-### X.3. Stryker Mutator
+### 4.4. Stryker Mutator
 
 Mutation testing is a software testing method that gauges the effectiveness of a test suite by introducing artificial
 changes, or mutations, into the source code. The aim is to assess whether the tests can identify and locate these
@@ -971,11 +969,11 @@ situation took us a while to resolve, ending in an uncompleted goal reach... How
 in the pipeline, we just needed to add the command ```stryker run``` and publish the artifacts generated using the
 previous talked about function.
 
-## X Documentation and Database
+## 5. Documentation and Database (Concern 2.2)
 
 > Author: 1230201@isep.ipp.pt (Nuno Dinis Gonçalves Ribeiro)
 
-### X.1 Pipeline design
+### 5.1. Pipeline design
 
 ![img](./images/pipeline-2.2.png)
 
@@ -986,14 +984,14 @@ other files, with each step depending on the completion of the previous one.
 In this process, it would be beneficial to implement a mechanism for tracking documentation changes. This would help
 avoid unnecessary and repetitive regeneration of documentation, optimizing the workflow, but that was not implemented.
 
-### X.2 Swagger documentation
+### 5.2. Swagger documentation
 
 API documentation is essential to ensure that anyone utilizing the API has access to fundamental information. This
 empowers frontend teams, and others backend teams to operate independently of the API development team. In this case is
 essential to produce it on the process of CI/CD to guarantee that the project walks together with updated documentation
 in the workspace of pipeline and in the artifacts.
 
-#### X.2.1 Tool chosen
+#### 5.2.1. Tool chosen
 
 After reviewing different tools, the final decision came down to choosing between [Swagger](https://swagger.io/)
 and [API Extractor](https://api-extractor.com/).
@@ -1005,7 +1003,7 @@ descriptive and textual presentation using markdown, which might not be as intui
 
 Another practical aspect favoring Swagger is its use of the [OpenAPI specification](https://swagger.io/specification/).
 This allows the generation of a JSON file that can be easily used in various tools for visualizing the API documentation
-and automating create requests in order to test this endpoints. This interoperability with different tools adds to the
+and automating create requests in order to test these endpoints. This interoperability with different tools adds to the
 convenience and practicality of using Swagger.
 
 Exists more options, for instance, [Stoplight](https://stoplight.io/demo), that take a generic web approach to API
@@ -1014,7 +1012,7 @@ that create a UI that makes it possible to visualize the API documentation and a
 it's important to note that they are focused on the visualization, so exists an absence of SDKs for code generation, so
 doesn't fit in this case.
 
-#### X.2.2 Introduction
+#### 5.2.2. Introduction
 
 The goal is to generate comprehensive documentation for both schemas and endpoints using the standard OpenAPI
 specification. On the models, we provide detailed information about the schemas, adhering to OpenAPI standards. On the
@@ -1023,7 +1021,7 @@ other hand, in the endpoints, we incorporate comment specifications to the REST 
 > For the swagger purpose it was documented the schemas and the endpoints related to the User aggregate and of the new
 > functionalities developed.
 
-#### X.2.3 Dependencies
+#### 5.2.3. Dependencies
 
 In order to fulfill the task, the following dependencies have been added to the project.
 
@@ -1038,7 +1036,7 @@ creating the definitions of endpoints and schemas. In the other hand,
 the [swagger-ui-express](https://www.npmjs.com/package/swagger-ui-express) leverages this JSON file to generate and
 expose the UI.
 
-#### X.2.4 Swagger object
+#### 5.2.4. Swagger object
 
 It's fundamental to write a [Swagger object](https://swagger.io/specification/v2/#swagger-object) that will describe the
 definition of the documentation where has the name of `swagger-config.json`, and the important aspects of the document
@@ -1094,7 +1092,7 @@ described before.
 }
 ```
 
-#### X.2.5 OpenAPI comments specification
+#### 5.2.5. OpenAPI comments specification
 
 In the provided code snippet, it's possible to observe a detailed specification for a Data Transfer Object (DTO). This
 specification outlines the schema of the DTO, highlighting the variables of the model along with their corresponding
@@ -1178,7 +1176,7 @@ userRouter.post('/',
 );
 ```
 
-#### X.2.6 Practical rational of generation of swagger docs
+#### 5.2.6. Practical rational of generation of swagger docs
 
 **Generation of output file**
 
@@ -1193,7 +1191,7 @@ in another way we would need to use a object inside the app and another, like it
 a refactor now it's more maintainable having a single point of change.
 
 However, exists a minor difference between both, because we need to say the servers where the swagger must do the
-request. When exposing in the app we can simple say that the server it will be the same as is hosted, like is being
+request. When exposing in the app we can simply say that the server it will be the same as is hosted, like is being
 done, but on the JSON is necessary to explicit set the array `server []` in the output JSON.
 
 The tasks that generates the swagger JSON output was created on the `package.json`, and are describes bellow:
@@ -1234,7 +1232,7 @@ fs.readFile(jsonReadFilePath, 'utf8', (err, data) => {
 **Exposition through endpoint**
 
 On the other hand, to expose the documentation live, is necessary to read the swagger configuration file, adds the
-folder to be search for OpenAPI specifications, and to expose a endpoint.
+folder to be searched for OpenAPI specifications, and to expose a endpoint.
 
 ```ts
 //Read from the json file
@@ -1252,7 +1250,7 @@ const swaggerOptionsFinal: swaggerJson.Options = {
 v1Router.use('/swagger-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
 ```
 
-#### X.2.7 Pipeline
+#### 5.2.7. Pipeline
 
 The Swagger task is set to run following the successful execution of code quality analysis, unit tests, and integration
 tests. This decision is based on the rationale that we aim to document only fully functional and operational versions.
@@ -1284,7 +1282,7 @@ stage('Documentation') {
 }
 ```
 
-### X.3 TSDoc documentation
+### 5.3. TSDoc documentation
 
 TSDoc is a way of standardizing TypeScript documentation, so that all documentation-generating tools have a standard and
 there is uniformity between tools.
@@ -1317,7 +1315,7 @@ UniqueEntityID
 }
 ```
 
-#### X.3.1 Task
+#### 5.3.1. Task
 
 For this task it was necessary the [TypeDoc dependency](https://www.npmjs.com/package/typedoc), what is described in the
 code bellow.
@@ -1350,7 +1348,7 @@ For the execution of the task it's necessary to create the `typedoc.json` file t
 This file marks the output directity wiht `out`, excludes the test files,and the entry point files with `excludes`. The
 others two fields describes the title and the theme to be used.
 
-#### X.3.1 Pipeline
+#### 5.3.2. Pipeline
 
 In the code below, it's possible to observe the pipeline referencing the generation and publication of TSDoc, similar to
 what was demonstrated in the Swagger section. Both tasks run in parallel because they serve the same purpose, allowing
@@ -1410,7 +1408,7 @@ repository.
 
 > Note: This strategy was not implemented and the ts-doc and swagger files could have outdated versions.
 
-### X.4 Generate the Report PDF
+### 5.4. Generate the Report PDF
 
 To achieve the goal of generating documentation, the [markdown-pdf](https://www.npmjs.com/package/markdown-pdf)
 dependency was utilized. It was incorporated into the project by adding the following entry in the `package.json` file:
@@ -1453,7 +1451,7 @@ script will pass the README.md file directly, as it's shown:
     "generate:pdf": "ts-node buildtools_scripts/generate-pdf.ts README.md",
 ```
 
-#### X.4.1 Pipeline
+#### 5.4.1. Pipeline
 
 In order to run the task in the pipeline it was created a stage as is shown in the code snippet bellow. Where it runs
 the npm task and archives the generated pdf on Jenkins.
@@ -1471,12 +1469,12 @@ stage('Generate pdf') {
 }
 ```
 
-### X.5 Generate the submission zip file
+### 5.5. Generate the submission zip file
 
 The strategy used to generate the zip is similar to that used to generate the pdf, in the sense that a dedicated script
 has been crafted to execute the necessary operations, and this script will subsequently be invoked from npm tasks.
 
-For this case it was used the dependency [adm-zip](https://www.npmjs.com/package/adm-zip) and it was described in
+For this case it was used the dependency [adm-zip](https://www.npmjs.com/package/adm-zip), and it was described in
 the `package.json` like the following:
 
 ```json
@@ -1521,7 +1519,7 @@ bellow:
     "generate:submission-zip": "ts-node buildtools_scripts/generate_submission_zip.ts"
 ```
 
-#### X.5.1 Pipeline
+#### 5.5.1. Pipeline
 
 With the creation of the npm task, in the pipeline what is necessary to do is to call that task and archive the zip.
 
@@ -1538,7 +1536,7 @@ stage('Generate zip') {
 }
 ```
 
-## Production SGBD
+### 5.6. Production SGBD
 
 The aim is to create a mechanism that makes it possible to have a production database that is independent and isolated
 from the application. In this sense, the application should no longer be responsible for configuring or initializing the
@@ -1554,7 +1552,7 @@ selected without stringent criteria. However, for MySQL, a shift to an older tag
 method used in versions greater than 8 is deprecated. The choice of fixed tags is advantageous for maintaining control
 over surprise factors, managing migrations, and ensuring system stability.
 
-### Docker-compose file
+### 5.7. Docker-compose file
 
 Here is the code snippet from the Docker Compose file, illustrating the three necessary services: both databases and the
 visualization tool.
@@ -1645,18 +1643,18 @@ CREATE TABLE IF NOT EXISTS member
   );
 ```
 
-In order to start this container, is necessary to run the following commnad in the same folder:
+In order to start this container, is necessary to run the following command in the same folder:
 
 ```ts
 docker - compose - f , /docker-compose-prod.yml up -d
 ```
 
-### Alternatives
+### 5.8. Alternatives
 
 The SGBD strategy could be use a cloud provider, like [Azure]() where we could user a remote database that is maintain
 by others entities. We could also use a virtual machine.
 
-### Visualization tool
+### 5.9. Visualization tool
 
 The visualization tool of choice is [DBGate](https://dbgate.org/), a database client solution capable of connecting to
 the database on startup through environment variables using Docker compose, simplifying the connection process.
@@ -1667,7 +1665,7 @@ the associated port is currently pending.
 As evident in the docker-compose.yml, DBGate will connect to the reverse proxy due to the existence of two databases.
 Consequently, the reverse proxy will redirect to the specific database
 
-#### Usage
+#### 5.9.1. Usage
 
 This is being expose on the port 9000, So accessing the endpoint we will see the UI. Inside of this exists the database
 and the tables.
@@ -1680,15 +1678,15 @@ We can:
 - Add rows -> double left click in a table -> click new row -> new row.
 - Delete table -> right click in table -> drop table
 
-## X. Continuous Deployment (Concern 2.6)
+## 6. Continuous Deployment (Concern 2.6)
 
 > Author: 1230212@isep.ipp.pt (Simão Pedro Ribeiro dos Santos)
 
-### Pipeline
+### 6.1. Pipeline
 
-#### Deployment Stage overview
+#### 6.1.1. Deployment Stage overview
 
-##### Version 1
+#### 6.1.1.1. Version 1
 
 The initial deployment strategy involved a straightforward copy-and-replace approach, leading to a noticeable downtime
 during the transition from stopping the current container to launching a new one with an updated application image. This
@@ -1698,7 +1696,7 @@ starting point to transparently document the evolution of the deployment process
 
 ![Alt text](./images/deployment_v1.png)
 
-##### Version 2
+#### 6.1.1.2. Version 2
 
 The upgraded version incorporated a reverse proxy, resembling a blue/green deployment model. NGINX was configured as the
 reverse proxy, redirecting traffic to the desired container. For instance, if "prod_1" was running, NGINX directed
@@ -1715,7 +1713,7 @@ these issues remained pivotal for achieving a more robust and efficient deployme
 
 ![Alt text](./images/deployment_v2.png)
 
-##### Version 3
+#### 6.1.1.3. Version 3
 
 The current version of the deployment stage reflects significant enhancements and lessons learned from prior iterations.
 Notably, a blue/green deployment strategy was implemented for both containers running the application and databases. For
@@ -1741,18 +1739,18 @@ The image below shows a deployment aimed at reverting to a prior state.
 
 ![Alt text](./images/blue_ocean_deployment_rollback.png)
 
-#### Deployment triggers
+#### 6.1.2. Deployment triggers
 
 Efficiently triggering our continuous deployment pipeline is a critical element for aligning our strategy with the Git
 Flow model. As mentioned earlier, deployments are made whenever new work arrives in the master branch. Given that our
 codebase resides on GitHub, we can take advantage of GitHub's capability to configure webhooks for specific actions
 within the repository. This allows us to seamlessly configure Jenkins to be triggered
 by [GitHub webhooks](https://docs.github.com/pt/webhooks), ensuring that the deployment stage is only executed when it
-is supposed to. To acomplish this, the [Generic Webhook Trigger](https://plugins.jenkins.io/generic-webhook-trigger/)
+is supposed to. To accomplish this, the [Generic Webhook Trigger](https://plugins.jenkins.io/generic-webhook-trigger/)
 plugin was employed to access the request data within the pipeline, providing a simple payload extraction from requests
 sent to Jenkins.
 
-Pipeline triggers can be performed by simply sending an http request to this
+Pipeline triggers can be performed by simply sending a http request to this
 endpoint: ```http://<username>:<jenkins-api-key>@<jenkins-host>/generic-webhook-trigger/invoke```
 
 The following table specifies how the pipeline is triggered by the GitHub webhooks and how it executes based on the
@@ -1764,7 +1762,7 @@ payload sent in the HTTP webhook request.
 | Pull Request Closed and Merged                         | Checkout to the base branch of the pull request          | No deployment      |
 | Pull Request Closed and Merged (Base Branch is Master) | Checkout to the base branch of the pull request (master) | Trigger deployment |
 
-#### Recover to the last "good" state
+#### 6.1.3. Recover to the last "good" state
 
 Rolling back to a previous stable state is considered when a deployment has been completed, and after a certain period (
 n time), an issue is identified in the production environment, leading to the need to revert to an older and more
@@ -1790,7 +1788,7 @@ blank will not initiate any schema migration)
 
 The `image` field specifies the docker image to be used when running the new container with the application.
 
-#### Database schema upgrading and downgrading
+#### 6.1.4. Database schema upgrading and downgrading
 
 Since newer application versions with new features require database schema changes, it becomes imperative to manage
 database schema alterations in production environments. This process was achieved with the help
@@ -1798,9 +1796,9 @@ of [Flyway](https://flywaydb.org/), which offers a straightforward mechanism for
 
 Flyway operates on a straightforward principle where a designated directory is defined containing migration scripts
 formatted as `V1__some_name.sql`, `V2__script.sql`, and so forth. When a new script version is placed inside a
-predifined the directory, executing the flyway migrate command will automatically trigger its execution. Although the
-correct way to operate with flyway was described, the feature for donwgrading a schema version is not available on the
-free version. Another way to accomplish "schema donwgrading" with flyway is by treating rollback scripts as if they were
+predefined the directory, executing the flyway migrate command will automatically trigger its execution. Although the
+correct way to operate with flyway was described, the feature for downgrading a schema version is not available on the
+free version. Another way to accomplish "schema downgrading" with flyway is by treating rollback scripts as if they were
 forward scripts (idea sourced from [here](https://www.baeldung.com/flyway-roll-back)).
 
 To accomplish this, a script (`pipeline_scripts/migration_version_handler.py`) was developed to create an abstraction
@@ -1812,7 +1810,7 @@ Migrations during the deployment are triggered depending on the content of `flyw
 a flag that "lets Jenkins know" if he has to execute a migration or not. In the case of a "rollback deployment", the
 version of the migration script goes on the payload, which leads to the execution of the respective rollback script.
 
-As ilustrated in the image below, the initial stage comprises two migration files - one for schema upgrading and another
+As illustrated in the image below, the initial stage comprises two migration files - one for schema upgrading and another
 for schema downgrading. When the pipeline executes a new deployment with the migration option set to true the following
 steps will be executed.
 

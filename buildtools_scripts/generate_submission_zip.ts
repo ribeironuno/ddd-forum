@@ -19,7 +19,7 @@ try {
     zip.addLocalFolder("./dist/", "dist");
 
     try {
-        zip.addLocalFile("/self-assessment-g016.pdf", "");
+        zip.addLocalFile("./self-assessment-g016.pdf", "");
     } catch (e) {
         console.warn(`The Self Assessment file was not found - Tolerable and ignored.`);
     }
