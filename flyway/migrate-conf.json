@@ -1,5 +1,5 @@
 {
-    "migrate": "false",
+    "migrate": "true",
     "driver": "com.mysql.jdbc.Driver",
     "user": "tonysoprano",
     "password": "12345678",
