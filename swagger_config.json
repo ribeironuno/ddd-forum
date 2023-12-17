@@ -8,9 +8,10 @@
   "components": {
     "securitySchemes": {
       "bearerAuth": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Token without Bearer prefix"
       }
     },
     "schemas": {

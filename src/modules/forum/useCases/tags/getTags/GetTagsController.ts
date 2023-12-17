@@ -2,7 +2,6 @@ import { BaseController } from "../../../../../shared/infra/http/models/BaseCont
 import { DecodedExpressRequest } from "../../../../users/infra/http/models/decodedRequest";
 import * as express from "express";
 import { GetTags } from "./GetTags";
-import { GetTagsResponsetDTO } from "./GetTagsResponseDTO";
 import { IPostTagsRepo } from "../../../repos/postTagsRepo";
 import { ICommentTagsRepo } from "../../../repos/commentTagsRepo";
 

@@ -16,6 +16,7 @@ const swaggerOptionsFinal: swaggerJson.Options = {
     apis: [
         './src/**/**.ts',
         './src/modules/users/infra/http/routes/index.ts',
+        './src/modules/forum/infra/http/routes/index.ts',
     ]
 }
 

@@ -6,7 +6,7 @@ import path from 'path';
 dotenv.config();
 
 const jsonReadFilePath = 'swagger_output.json';
-const jsonOutputFilePath = '/swagger_docs/swagger_output.json';
+const jsonOutputFilePath = './swagger_docs/swagger_output.json';
 const directoryPath = path.dirname(jsonOutputFilePath);
 
 //Read the swagger output
