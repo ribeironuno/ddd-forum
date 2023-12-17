@@ -448,7 +448,7 @@ Before the refactor, the code exhibited a lack of adherence to any defined codin
 
 As soon as the rules were defined, the report found several errors that were later revised. The result of this first report is shown below.
 
-*Before* 
+*Before*
 
 ![Code quality analysis before](images/code_quality_analysis_before.png)
 
@@ -489,13 +489,13 @@ The following dependencies were already included in ```package.json```.
 
 ```json
 "dependencies": {
-    "@types/jest": "^24.0.18",
-    "jest": "^24.9.0",
-    "ts-jest": "^24.1.0"
+"@types/jest": "^24.0.18",
+"jest": "^24.9.0",
+"ts-jest": "^24.1.0"
 }
 "devDependencies": {
-    "jest-html-reporter": "^3.0.0",
-    "jest-html-reporters": "^3.1.5"
+"jest-html-reporter": "^3.0.0",
+"jest-html-reporters": "^3.1.5"
 }
 ```
 
@@ -505,34 +505,34 @@ The following code is located in file ```jest_integration.config.js``` inside ro
 
 ```json
 module.exports = {
-    "transform": {
-        "^.+\\.ts?$": "ts-jest"
+  "transform": {
+    "^.+\\.ts?$": "ts-jest"
+  },
+  "testEnvironment": "node",
+  "testRegex": "./src/.*\\.(test|spec)?\\.(ts|ts)$",
+  "moduleFileExtensions": ["ts", "tsx", "js", "jsx", "json", "node"],
+  "roots": [
+    "<rootDir>/src"
+  ],
+  "reporters": [
+    "default",
+    ["./node_modules/jest-html-reporter", {
+      "outputPath": "./integration_tests_artifacts/test_report.html"
+    }]
+  ],
+  "coverageReporters": [
+    "text",
+    "json",
+    "html"
+  ],
+  "coverageThreshold": {
+    "global": {
+      "branches": 50,
+      "functions": 80,
+      "statements": 80,
+      "lines": 80,
     },
-    "testEnvironment": "node",
-    "testRegex": "./src/.*\\.(test|spec)?\\.(ts|ts)$",
-    "moduleFileExtensions": ["ts", "tsx", "js", "jsx", "json", "node"],
-    "roots": [
-        "<rootDir>/src"
-    ],
-    "reporters": [
-        "default",
-        ["./node_modules/jest-html-reporter", {
-            "outputPath": "./integration_tests_artifacts/test_report.html"
-        }]
-    ],
-    "coverageReporters": [
-        "text",
-        "json",
-        "html"
-    ],
-    "coverageThreshold": {
-        "global": {
-            "branches": 50,
-            "functions": 80,
-            "statements": 80,
-            "lines": 80,
-        },
-    },
+  },
 };
 ```
 
@@ -656,9 +656,92 @@ With the upgrade, the integration tests underwent a substantial transformation. 
 
 #### X.2.5. Alternative to Jest - Mocha
 
-**Mocha** is a feature-rich JavaScript test framework running on Node.js and in the browser, 
-making asynchronous testing "simple and fun". Mocha tests run serially, allowing for flexible and 
+**Mocha** is a feature-rich JavaScript test framework running on Node.js and in the browser,
+making asynchronous testing "simple and fun". Mocha tests run serially, allowing for flexible and
 accurate reporting, while mapping uncaught exceptions to the correct test cases.
+
+### X.3. Stryker Mutator
+
+Mutation testing is a software testing method that gauges the effectiveness of a test suite by introducing artificial changes, or mutations, into the source code. The aim is to assess whether the tests can identify and locate these mutations, revealing potential weaknesses in the testing strategy.
+
+One widely used tool for mutation testing in TypeScript is [Stryker Mutator](https://stryker-mutator.io/docs/), an open-source framework that automates the process of injecting mutations into the codebase, running tests, and analyzing the results.
+
+To run this tests, we installed the stryker mutator dependencies and, after a long search, we find out that this tester needs at least version 3.7 of typescript. Next, we show the dependencies installed.
+
+```json
+"dependencies": {   
+    "typescript": "^3.7.6"
+}
+
+"devDependencies": {
+    "@stryker-mutator/core": "^5.6.1",
+    "@stryker-mutator/jest-runner": "^5.6.1"
+}
+```
+
+After the installation, a file called ```stryker.conf.json``` was created containing the configuration for the tests to run. The configuration is represented next.
+
+```json
+{
+    "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+    "packageManager": "npm",
+    "reporters": [
+        "html",
+        "clear-text",
+        "progress"
+    ],
+    "testRunner": "jest",
+    "coverageAnalysis": "off",
+    "tsconfigFile": "./tsconfig.json",
+    "mutate": [
+        "src/**/*.ts",
+        "!src/**/*.spec.ts"
+    ],
+    "jest": {
+        "projectType": "custom",
+        "configFile": "./jest_integration.config.js",
+        "config": {
+            "testEnvironment": "jest-environment-jsdom",
+            "preset": "ts-jest",
+            "resetModules": true
+        },
+        "enableFindRelatedTests": true
+    },
+    "disableTypeChecks": "src/**/*.ts",
+    "timeoutMS": 60000
+}
+```
+
+Finally, we ran the ```stryker run``` command for the tests to be executed. The following HTML
+is generated inside ```reports/mutation/html/index.html```.
+
+![Stryker Mutator](images/stryker_mutator_result.png)
+
+- **Mutation Score**: This represents the overall effectiveness of our test suite in detecting mutations. It is given as a percentage. In the "api_test" section, for example, the mutation score is 95.30%, indicating that 95.30% of mutations were detected by the test suite.
+
+- **Killed**: The number of mutants that were killed by our test suite. Mutants are variations of our code with intentional faults.
+
+- **Survived**: The number of mutants that survived, meaning the corresponding test cases did not catch the introduced faults.
+
+- **Timeout**: The number of mutants that caused a test timeout. A timeout occurs when a test takes too long to execute.
+
+- **No Coverage**: Mutants for which there is no test coverage. This indicates areas of our code that are not covered by our tests.
+
+- **Ignored**: Mutants that were intentionally ignored during the testing process.
+
+- **Runtime Errors**: The number of mutants that resulted in runtime errors during testing.
+
+- **Compile Errors**: The number of mutants that led to compilation errors.
+
+- **Total Detected**: The total number of mutants detected by our test suite (sum of Killed, Timeout, No Coverage, and Ignored).
+
+- **Total Undetected**: The total number of mutants not detected by our test suite (sum of Survived, Runtime Errors, and Compile Errors).
+
+- **Total Mutants**: The overall number of mutants generated during the mutation testing process (sum of Total Detected and Total Undetected).
+
+Unfortunately, after changing the typescript version, other application problems started to appear... This
+situation took us a while to resolve, ending in an uncompleted goal reach... However, to make this work
+in the pipeline, we just needed to add the command ```stryker run``` and publish the artifacts generated using the previous talked about function.
 
 ## X Documentation and Database
 
