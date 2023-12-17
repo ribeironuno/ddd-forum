@@ -1298,3 +1298,97 @@ stage('Generate zip') {
     }
 }
 ```
+
+## X. Continuous Deployment (Concern 2.6)
+
+> Author: 1230212@isep.ipp.pt (Simão Pedro Ribeiro dos Santos)
+
+### Pipeline
+
+#### Deployment Stage overview
+
+##### Version 1
+
+The initial deployment strategy involved a straightforward copy-and-replace approach, leading to a noticeable downtime during the transition from stopping the current container to launching a new one with an updated application image. This method did not address any database schema changes, lacked support for upgrades and downgrades, container images pointed to the latest version, and did not provide rollback capabilities. Although short-lived, this version serves as a starting point to transparently document the evolution of the deployment process.
+
+![Alt text](./images/deployment_v1.png)
+
+##### Version 2
+
+The upgraded version incorporated a reverse proxy, resembling a blue/green deployment model. NGINX was configured as the reverse proxy, redirecting traffic to the desired container. For instance, if "prod_1" was running, NGINX directed traffic to that container, enabling users to access the application. In simple terms, during each deployment, NGINX redirected traffic to the new container, facilitating access to the updated application without having a downtime like in version 1.
+
+However, despite these improvements, several issues persisted from the initial version. Notably, it still lacked support for database schema changes and the ability to revert to a previous stable state, also, container images still pointed to the latest version. Additionally, shortcomings included the absence of parallel stages in the deployment pipeline, resulting in longer execution times. Furthermore, the deployment process lacked crucial elements such as smoke tests, which are essential to ensuring the correct functioning of the application before routing live traffic to it. Addressing these issues remained pivotal for achieving a more robust and efficient deployment strategy.
+
+![Alt text](./images/deployment_v2.png)
+
+##### Version 3
+
+The current version of the deployment stage reflects significant enhancements and lessons learned from prior iterations. Notably, a blue/green deployment strategy was implemented for both containers running the application and databases. For databases, this involves transitioning a running MySQL container into read mode, copying the data, and launching a new container with the replicated data during each deployment. To address schema changes, the version introduced the use of Flyway, enabling seamless schema upgrades and downgrades. The capability to revert to the last stable state, including both schema and data handling, was also incorporated. A pivotal addition to this version is the implementation of smoke tests. These tests, conducted in layers targeting the MySQL database, backend, and frontend, ensure that NGINX only redirects traffic if the newly deployed containers pass the tests. Furthermore, parallel stages were introduced to optimize the pipeline's efficiency. For instance, both application and database containers start concurrently, and similar parallelism is applied during container shutdown. Additionally, this version accommodates changes in the data visualization tool. Given the potential database switching during deployments, NGINX was configured to redirect the tool, dbgate, to the correct database. This adjustment ensures uninterrupted database visualization, eliminating downtime during deployment transitions.
+
+![Alt text](./images/deployment_v3.png)
+
+The image below outlines all the steps in the final pipeline, and the deployment stage is highlighted with a dotted box.
+
+![Alt text](./images/blue_ocean_deployment.png)
+
+The image below shows a deployment aimed at reverting to a prior state.
+
+![Alt text](./images/blue_ocean_deployment_rollback.png)
+
+#### Deployment triggers
+
+Efficiently triggering our continuous deployment pipeline is a critical element for aligning our strategy with the Git Flow model. As mentioned earlier, deployments are made whenever new work arrives in the master branch. Given that our codebase resides on GitHub, we can take advantage of GitHub's capability to configure webhooks for specific actions within the repository. This allows us to seamlessly configure Jenkins to be triggered by [GitHub webhooks](https://docs.github.com/pt/webhooks), ensuring that the deployment stage is only executed when it is supposed to. To acomplish this, the [Generic Webhook Trigger](https://plugins.jenkins.io/generic-webhook-trigger/) plugin was employed to access the request data within the pipeline, providing a simple payload extraction from requests sent to Jenkins.
+
+Pipeline triggers can be performed by simply sending an http request to this endpoint: ```http://<username>:<jenkins-api-key>@<jenkins-host>/generic-webhook-trigger/invoke```
+
+The following table specifies how the pipeline is triggered by the GitHub webhooks and how it executes based on the payload sent in the HTTP webhook request.
+
+| Pull Request Event | Checkout Action | Deployment Trigger |
+|-|-|-|
+| Pull Request Opened| Checkout to the head branch of the pull request | No deployment |
+| Pull Request Closed and Merged | Checkout to the base branch of the pull request | No deployment |
+| Pull Request Closed and Merged (Base Branch is Master)| Checkout to the base branch of the pull request (master) | Trigger deployment |
+
+#### Recover to the last "good" state
+
+Rolling back to a previous stable state is considered when a deployment has been completed, and after a certain period (n time), an issue is identified in the production environment, leading to the need to revert to an older and more reliable version. As previously noted, the pipeline orchestrates execution based on payloads received from GitHub webhooks. The rollback process, although performed manually by a human, follows a similar procedure. To initiate a rollback, a pipeline trigger can be easily performed by sending an HTTP request to the URL mentioned earlier, including the specific payload as described.
+
+```json
+{
+    "action": "rollback", 
+    "rollback_migration_v": "V2",
+    "image": "380_2023-12-16_21h57"
+}
+```
+
+The `action` field serves as a directive for the pipeline, signaling a "rollback deployment." When set to this value, all stages, except for the deployment stage, are bypassed. 
+
+The `rollback_migration_v` field triggers the execution of the migration script specifically in response to any changes in the database schema. Further details on this functionality will be elaborated in the next topic. (Leaving this field blank will not initiate any schema migration)
+
+The `image` field specifies the docker image to be used when running the new container with the application.
+
+#### Database schema upgrading and downgrading
+
+Since newer application versions with new features require database schema changes, it becomes imperative to manage database schema alterations in production environments. This process was achieved with the help of [Flyway](https://flywaydb.org/), which offers a straightforward mechanism for executing SQL scripts.
+
+Flyway operates on a straightforward principle where a designated directory is defined containing migration scripts formatted as `V1__some_name.sql`, `V2__script.sql`, and so forth. When a new script version is placed inside a predifined the directory, executing the flyway migrate command will automatically trigger its execution. Although the correct way to operate with flyway was described, the feature for donwgrading a schema version is not available on the free version. Another way to accomplish "schema donwgrading" with flyway is by treating rollback scripts as if they were forward scripts (idea sourced from [here](https://www.baeldung.com/flyway-roll-back)).
+
+To accomplish this, a script (`pipeline_scripts/migration_version_handler.py`) was developed to create an abstraction from the flyway schema version. Whenever it is needed to execute a new migration, two files must be placed inside the `flyway/migrations` directory, one responsible for upgrading the database schema and another to downgrade the schema when necessary.
+
+Migrations during the deployment are triggered depending on the content of `flyway/migrate-conf.json`. The file contains a flag that "lets Jenkins know" if he has to execute a migration or not. In the case of a "rollback deployment", the version of the migration script goes on the payload, which leads to the execution of the respective rollback script.
+
+As ilustrated in the image below, the initial stage comprises two migration files - one for schema upgrading and another for schema downgrading. When the pipeline executes a new deployment with the migration option set to true the following steps will be executed.
+
+- pipeline executes the script `pipeline_scripts/migration_version_handler.py`
+- the script copies the most recent forward migration script (V2_forward.sql) and places it inside a temporary directory, adhering to correct naming conventions and versioning (obtained by fetching it from Flyway).
+- pipeline executes the migration with a flyway docker container in "--rm" mode (The --rm flag tells the Docker Daemon to clean up the container and remove the file system after the container exits)
+- the tmp directory is deleted (the temporary directory is illustrated after the migration for a clearer explanation.).
+
+![Alt text](./images//migrations_1.png)
+
+
+As evident in the image below, after rolling back from version 2 (effectively reverting to version 1) the current Flyway version is displayed as 3. The same reasoning can be applied as other migration scripts are executed.
+
+![Alt text](./images//migrations_2.png)
+
+Additionally, it's important to highlight that migration scripts crafted by developers are implemented with the consideration that no data deletion occurs.
