@@ -142,8 +142,16 @@ def handle_new_prod_db() {
     db_migrations(new_db_container)
 }
 
-def handle_new_prod_app(String image) {
+def handle_new_prod_app() {
     def new_db_container = "ddd_forum_mysql_$blue_green_state.newProd"
+    def image = ""
+
+    if(rollback.action == "rollback") {
+        image = rollback.image
+    } else {
+        image = "latest"
+    }
+
     stop_and_remove_container(blue_green_state.newProd) // stop and remove container if has the same name
     execute_command("docker run -d --name $blue_green_state.newProd --network ddd_forum_network simaosantos1230212/ddd_forum:$image $new_db_container prod")
     sleep time: 10, unit: 'SECONDS'
@@ -353,12 +361,15 @@ pipeline {
         }
         stage('Deployment') {
             when {
-                expression { branch == "master" && rollback.action != "rollback" }
+                expression { branch == "master" }
             }
             stages {
                 stage("Push docker image and find out production state") {
                     parallel {
-                        stage("Build docker image") {
+                        stage("Push docker image") {
+                            when {
+                                expression { rollback.action != "rollback" }
+                            }
                             steps {
                                 execute_command("docker tag simaosantos1230212/ddd_forum:$BUILD simaosantos1230212/ddd_forum:latest")
                                 withCredentials([usernamePassword(credentialsId: "dockerhub", passwordVariable: 'PASSWORD', usernameVariable: 'USER')]) {
@@ -379,60 +390,7 @@ pipeline {
                     parallel {
                         stage('Start new app container') {
                             steps {
-                                handle_new_prod_app("latest")
-                            }
-                        }
-                        stage('Start new db container') {
-                            steps {
-                                handle_new_prod_db()
-                            }
-                        }
-                    }
-                }
-                stage("Smoke tests and redirect traffic with nginx") {
-                    steps {
-                        execute_command("docker exec -i $blue_green_state.newProd npm run test:smoke")
-                        execute_command("docker exec -d reverse_proxy sh /etc/nginx/switch_deploy.sh $blue_green_state.newProd")
-                    }
-                }
-                stage("Shutdown old containers") {
-                    parallel {
-                        stage('Shutdown old app container') {
-                            steps {
-                                stop_and_remove_container(blue_green_state.currentProd)
-                            }
-                        }
-                        stage('Shutdown old db container') {
-                            steps {
-                                stop_and_remove_container("ddd_forum_mysql_$blue_green_state.currentProd")
-                            }
-                        }
-                    }
-                }
-            }
-            post {
-                failure {
-                    stop_and_remove_container(blue_green_state.newProd)
-                    stop_and_remove_container("ddd_forum_mysql_$blue_green_state.newProd")
-                }
-            }
-        }
-        stage('Deployment - Rollback') {
-            when {
-                expression { rollback.action == "rollback" }
-            }
-            stages {
-                stage("Find out production state") {
-                    steps {
-                        echo 'Rolling back deployment...'
-                        find_which_prod_is_running()
-                    }
-                }
-                stage("Start new containers") {
-                    parallel {
-                        stage('Start new app container') {
-                            steps {
-                                handle_new_prod_app(rollback.image)
+                                handle_new_prod_app()
                             }
                         }
                         stage('Start new db container') {

@@ -3,7 +3,7 @@ version: "3.5"
 services:
   prod_1:
     container_name: prod_1
-    image: simaosantos1230212/ddd_forum:1.1
+    image: simaosantos1230212/ddd_forum:profile
     networks:
       - ddd_forum_network
     command: ["ddd_forum_mysql_prod_1", "prod"]
